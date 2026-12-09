@@ -726,58 +726,122 @@ function bindReport(n){
 }
 
 /* ================= RETOS ================= */
-const RETOS=[
- {t:'sino',trap:1,tema:'Desigualdad triangular',q:'¿Se puede formar un triángulo con estos lados?',d:'3 cm, 4 cm y 8 cm',ok:1,
-  rv:{k:'sss',s:[3,4,8]},exp:'3 + 4 = 7, y 7 es menor que 8: los dos lados cortos no alcanzan a cerrar el triángulo. Cada lado debe ser menor que la suma de los otros dos.'},
- {t:'ex',tema:'Suma de ángulos interiores',q:'Calcula el valor de x y la medida de ∠C.',
-  fig:{ang:[50,60],labels:['A','B','C'],angTxt:['x + 20°','2x','3x − 20°']},
-  ins:[{l:'x',v:30},{l:'∠C',v:70,u:'°'}],
-  proc:'∠A + ∠B + ∠C = 180°<br>(x + 20) + 2x + (3x − 20) = 180<br>6x = 180 → <b>x = 30</b><br>∠C = 3(30) − 20 = <b>70°</b>'},
- {t:'ex',tema:'Lados iguales ↔ ángulos iguales',q:'En el triángulo, AB = AC. Calcula x y la medida de ∠A.',
-  fig:{ang:[55,55],labels:['B','C','A'],angTxt:['3x − 5°','2x + 15°',null],ticks:[1,1,0]},
-  ins:[{l:'x',v:20},{l:'∠A',v:70,u:'°'}],
-  proc:'Como AB = AC, los ángulos opuestos a esos lados son iguales: ∠B = ∠C<br>3x − 5 = 2x + 15 → <b>x = 20</b><br>∠B = ∠C = 55°<br>∠A = 180° − 55° − 55° = <b>70°</b>'},
- {t:'sino',trap:1,tema:'Tres puntos no colineales',q:'¿Los puntos A(1, 1), B(4, 3) y C(7, 5) forman un triángulo?',ok:1,
-  rv:{k:'pts',pts:[P(1,1),P(4,3),P(7,5)]},exp:'De A a B se avanza 3 a la derecha y 2 hacia arriba; de B a C, otra vez 3 y 2. Los tres puntos están en la misma recta (son colineales), así que no forman triángulo.'},
- {t:'ex',tema:'Ángulo exterior',q:'Calcula el valor de x y la medida del ángulo exterior en C.',
-  fig:{base:9,ang:[75,55],labels:['A','B','C'],angTxt:['2x + 15°','x + 25°',null],ext:[2],extTxt:[null,null,'4x + 10°']},
-  ins:[{l:'x',v:30},{l:'ext C',v:130,u:'°'}],
-  proc:'El ángulo exterior es igual a la suma de los interiores no adyacentes:<br>4x + 10 = (2x + 15) + (x + 25)<br>4x + 10 = 3x + 40 → <b>x = 30</b><br>ext C = 4(30) + 10 = <b>130°</b>'},
- {t:'ex',tema:'Perímetro',q:'El perímetro del triángulo es 37 cm. Calcula x y la medida del lado mayor.',
-  fig:{pts:[P(0,0),P(15,0),P(7.5,8.05)],labels:['A','B','C'],sideTxt:['x + 4','2x − 3','2x + 1']},
-  ins:[{l:'x',v:7},{l:'Lado mayor',v:15,u:'cm'}],
-  proc:'P = suma de los tres lados<br>(x + 4) + (2x − 3) + (2x + 1) = 37<br>5x + 2 = 37 → <b>x = 7</b><br>Lados: 11, 11 y 15 cm → el mayor mide <b>15 cm</b>'},
- {t:'sino',trap:1,tema:'Suma de ángulos interiores',q:'¿Existe un triángulo con un ángulo de 95° y otro de 90°?',ok:1,
-  rv:{k:'aa',a:95,b:90},exp:'95° + 90° = 185°, y los tres ángulos interiores deben sumar exactamente 180°. Los otros dos lados se abren y nunca se cruzan.'},
- {t:'ex',tema:'Triángulo rectángulo',q:'Calcula el valor de x y la medida de ∠B.',
-  fig:{ang:[90,40],labels:['A','B','C'],angTxt:['','2x + 6°','3x − 1°']},
-  ins:[{l:'x',v:17},{l:'∠B',v:40,u:'°'}],
-  proc:'∠A = 90°, entonces ∠B + ∠C = 90°<br>(2x + 6) + (3x − 1) = 90<br>5x + 5 = 90 → <b>x = 17</b><br>∠B = 2(17) + 6 = <b>40°</b>'},
- {t:'ex',tema:'Ángulos iguales ↔ lados iguales',q:'En el triángulo, ∠B = ∠C. Calcula y y la medida de AB.',
-  fig:{ang:[65,65],labels:['B','C','A'],angTxt:['','',null],angMarks:[1,1,0],sideTxt:['5y − 9','2y + 3',null]},
-  ins:[{l:'y',v:4},{l:'AB',v:11}],
-  proc:'Como ∠B = ∠C, los lados opuestos son iguales: AC = AB<br>5y − 9 = 2y + 3 → 3y = 12 → <b>y = 4</b><br>AB = 2(4) + 3 = <b>11</b>'},
- {t:'op',trap:1,tema:'Desigualdad triangular',q:'Dos lados de un triángulo miden 5 cm y 9 cm. ¿Cuál de estos valores NO puede tener el tercer lado?',o:['5 cm','9 cm','13 cm','14 cm'],ok:3,
-  rv:{k:'sss',s:[5,9,14]},exp:'El tercer lado debe cumplir 9 − 5 &lt; x &lt; 9 + 5, es decir, 4 &lt; x &lt; 14. Con 14 cm los lados quedan en línea.'},
- {t:'ex',tema:'Suma de ángulos exteriores',q:'Se muestran los ángulos exteriores. Calcula x y la medida del ángulo interior ∠C.',
-  fig:{ang:[90,50],labels:['A','B','C'],angTxt:[null,null,null],ext:[0,1,2],extTxt:['3x','4x + 10°','5x − 10°']},
-  ins:[{l:'x',v:30},{l:'∠C',v:40,u:'°'}],
-  proc:'Los exteriores suman 360°<br>3x + (4x + 10) + (5x − 10) = 360<br>12x = 360 → <b>x = 30</b><br>ext C = 5(30) − 10 = 140° → ∠C = 180° − 140° = <b>40°</b>'},
- {t:'sino',trap:1,tema:'Desigualdad triangular',q:'¿Se puede formar un triángulo con estos lados?',d:'4 cm, 6 cm y 10 cm',ok:1,
-  rv:{k:'sss',s:[4,6,10]},exp:'4 + 6 = 10: ser igual no basta. Los vértices quedan alineados y el "triángulo" se aplana. Tiene que ser estrictamente menor.'},
- {t:'op',tema:'Lado mayor ↔ ángulo mayor',q:'Resuelve para x y responde: ¿cuál es el lado mayor del triángulo?',
-  fig:{ang:[40,60],labels:['A','B','C'],angTxt:['x + 10°','2x','3x − 10°'],sideTxt:['a','b','c']},
-  o:['a (lado BC)','b (lado CA)','c (lado AB)'],ok:2,
-  exp:'(x + 10) + 2x + (3x − 10) = 180 → 6x = 180 → x = 30<br>∠A = 40°, ∠B = 60°, ∠C = 80°<br>El ángulo mayor es ∠C y a él se opone el lado <b>c</b>.'},
- {t:'ex',tema:'Área',q:'El área del triángulo es 60 cm² y su altura mide 8 cm. Calcula x y la medida de la base.',
-  fig:{pts:[P(0,0),P(15,0),P(5,8)],labels:['A','B','C'],sideTxt:[null,null,'3x'],alt:'8'},
-  ins:[{l:'x',v:5},{l:'Base',v:15,u:'cm'}],
-  proc:'A = (b × h) ÷ 2<br>(3x · 8) ÷ 2 = 60<br>12x = 60 → <b>x = 5</b><br>Base = 3(5) = <b>15 cm</b>'},
- {t:'ex',tema:'Isósceles y ángulo exterior',q:'En el triángulo, AB = AC. Calcula x y la medida de ∠B.',
-  fig:{ang:[70,70],labels:['B','C','A'],angTxt:[null,null,'2x'],ticks:[1,1,0],ext:[1],extTxt:[null,'5x + 10°',null]},
-  ins:[{l:'x',v:20},{l:'∠B',v:70,u:'°'}],
-  proc:'Como AB = AC: ∠B = ∠C = (180° − 2x) ÷ 2 = 90° − x<br>El exterior en C = ∠A + ∠B:<br>5x + 10 = 2x + (90 − x)<br>5x + 10 = x + 90 → 4x = 80 → <b>x = 20</b><br>∠B = 90° − 20° = <b>70°</b>'}
-];
+/* ---- generador de retos con valores controlados ---- */
+const ri=(a,b,st=1)=>a+st*Math.floor(Math.random()*(Math.floor((b-a)/st)+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function co(a,v){return (a===1?'':a)+v;}
+function lin(a,b,v='x',deg=true){if(!b)return co(a,v);return `${co(a,v)} ${b>0?'+':'−'} ${Math.abs(b)}${deg?'°':''}`;}
+function linP(a,b,v='x'){return b?`(${lin(a,b,v,false)})`:co(a,v);}
+function sgn(n){return n<0?'− '+Math.abs(n):'+ '+n;}
+function eqLine(as,bs,rhs,v='x'){ // a1x+b1 + a2x+b2 ... = rhs
+  const A=as.reduce((s,a)=>s+a,0),B=bs.reduce((s,b)=>s+b,0);
+  let t=`${as.map((a,i)=>linP(a,bs[i],v)).join(' + ')} = ${rhs}<br>`;
+  t+=B?`${co(A,v)} ${sgn(B)} = ${rhs}<br>${co(A,v)} = ${rhs-B}`:`${co(A,v)} = ${rhs}`;
+  if(A===1)t=t.replace(/<br>[^<]*$/,'');
+  return t;
+}
+function solve(a,r,v,x){return a===1?`<b>${v} = ${x}</b>`:`${co(a,v)} = ${r} → <b>${v} = ${x}</b>`;}
+function until(f){for(let k=0;k<5000;k++){const r=f();if(r)return r;}throw new Error('gen');}
+const ev=(a,b,x)=>a*x+b;
+
+function gSuma(){return until(()=>{
+  const x=ri(8,30),a=[ri(1,4),ri(1,4),ri(1,4)],b1=ri(-20,30,5),b2=ri(-20,30,5);
+  const b3=180-(a[0]+a[1]+a[2])*x-b1-b2;if(Math.abs(b3)>40)return;
+  const ang=[ev(a[0],b1,x),ev(a[1],b2,x),ev(a[2],b3,x)];
+  if(ang.some(v=>v<25||v>115)||new Set(ang).size<3)return;
+  return{x,a,b:[b1,b2,b3],ang};});}
+function rSuma(){const g=gSuma(),k=ri(0,2),L='ABC'[k];
+  return{t:'ex',tema:'Suma de ángulos interiores',q:`Calcula el valor de x y la medida de ∠${L}.`,
+  fig:{ang:[g.ang[0],g.ang[1]],labels:['A','B','C'],angTxt:g.a.map((a,i)=>lin(a,g.b[i]))},
+  ins:[{l:'x',v:g.x},{l:'∠'+L,v:g.ang[k],u:'°'}],
+  proc:`∠A + ∠B + ∠C = 180°<br>${eqLine(g.a,g.b,180)} → <b>x = ${g.x}</b><br>∠${L} = ${g.a[k]}(${g.x}) ${sgn(g.b[k])} = <b>${g.ang[k]}°</b>`};}
+function rLadoMayor(){const g=gSuma();const mx=g.ang.indexOf(Math.max(...g.ang));
+  return{t:'op',tema:'Lado mayor ↔ ángulo mayor',q:'Resuelve para x y responde: ¿cuál es el lado mayor del triángulo?',
+  fig:{ang:[g.ang[0],g.ang[1]],labels:['A','B','C'],angTxt:g.a.map((a,i)=>lin(a,g.b[i])),sideTxt:['a','b','c']},
+  o:['a (lado BC)','b (lado CA)','c (lado AB)'],ok:mx,
+  exp:`${eqLine(g.a,g.b,180)} → x = ${g.x}<br>∠A = ${g.ang[0]}°, ∠B = ${g.ang[1]}°, ∠C = ${g.ang[2]}°<br>El ángulo mayor es ∠${'ABC'[mx]} y a él se opone el lado <b>${'abc'[mx]}</b>.`};}
+function rIsosAng(){return until(()=>{
+  const be=ri(40,75,5);if(be===60)return;const x=ri(8,30),a1=ri(2,5),a2=ri(1,a1-1),b1=be-a1*x,b2=be-a2*x;
+  if(!b1||!b2||Math.abs(b1)>60||Math.abs(b2)>60)return;const A=180-2*be;
+  return{t:'ex',tema:'Lados iguales ↔ ángulos iguales',q:'En el triángulo, AB = AC. Calcula x y la medida de ∠A.',
+  fig:{ang:[be,be],labels:['B','C','A'],angTxt:[lin(a1,b1),lin(a2,b2),null],ticks:[1,1,0]},
+  ins:[{l:'x',v:x},{l:'∠A',v:A,u:'°'}],
+  proc:`Como AB = AC, los ángulos opuestos a esos lados son iguales: ∠B = ∠C<br>${lin(a1,b1,'x',false)} = ${lin(a2,b2,'x',false)}<br>${solve(a1-a2,b2-b1,'x',x)}<br>∠B = ∠C = ${be}°<br>∠A = 180° − ${be}° − ${be}° = <b>${A}°</b>`};});}
+function rIsosLados(){return until(()=>{
+  const y=ri(2,9),L=ri(8,30),a1=ri(2,5),a2=ri(1,a1-1),b1=L-a1*y,b2=L-a2*y;
+  if(!b1||!b2||Math.abs(b1)>25||Math.abs(b2)>25)return;const be=ri(50,75,5);const sw=Math.random()<.5;
+  const AC=[a1,b1],AB=[a2,b2];const [p,q]=sw?[AB,AC]:[AC,AB];
+  return{t:'ex',tema:'Ángulos iguales ↔ lados iguales',q:'En el triángulo, ∠B = ∠C. Calcula y y la medida de AB.',
+  fig:{ang:[be,be],labels:['B','C','A'],angTxt:['','',null],angMarks:[1,1,0],sideTxt:[lin(p[0],p[1],'y',false),lin(q[0],q[1],'y',false),null]},
+  ins:[{l:'y',v:y},{l:'AB',v:L}],
+  proc:`Como ∠B = ∠C, los lados opuestos son iguales: AC = AB<br>${lin(p[0],p[1],'y',false)} = ${lin(q[0],q[1],'y',false)}<br>${solve(Math.abs(p[0]-q[0]),Math.abs(q[1]-p[1]),'y',y)}<br>AB = ${q[0]}(${y}) ${sgn(q[1])} = <b>${L}</b>`};});}
+function rExt(){return until(()=>{
+  const x=ri(8,30),a1=ri(1,3),a2=ri(1,3),b1=ri(-15,30,5),b2=ri(-15,30,5),A=ev(a1,b1,x),B=ev(a2,b2,x);
+  if(A<25||B<25||A+B>165||A===B)return;const a3=a1+a2+ri(1,2),E=A+B,b3=E-a3*x;if(!b3||Math.abs(b3)>60)return;
+  return{t:'ex',tema:'Ángulo exterior',q:'Calcula el valor de x y la medida del ángulo exterior en C.',
+  fig:{ang:[A,B],labels:['A','B','C'],angTxt:[lin(a1,b1),lin(a2,b2),null],ext:[2],extTxt:[null,null,lin(a3,b3)]},
+  ins:[{l:'x',v:x},{l:'ext C',v:E,u:'°'}],
+  proc:`El ángulo exterior es igual a la suma de los interiores no adyacentes:<br>${lin(a3,b3,'x',false)} = ${linP(a1,b1)} + ${linP(a2,b2)}<br>${lin(a3,b3,'x',false)} = ${lin(a1+a2,b1+b2,'x',false)}<br>${solve(a3-a1-a2,b1+b2-b3,'x',x)}<br>ext C = ${a3}(${x}) ${sgn(b3)} = <b>${E}°</b>`};});}
+function rPer(){return until(()=>{
+  const x=ri(3,10),a=[ri(1,3),ri(1,3),ri(1,3)],b=[ri(-4,6),ri(-4,6),ri(-4,6)],s=a.map((ai,i)=>ai*x+b[i]);
+  if(s.some(v=>v<3)||b.every(v=>v===0))return;const t=[...s].sort((p,q)=>p-q);if(t[0]+t[1]<=t[2]+1)return;
+  const P_=s[0]+s[1]+s[2];const mx=Math.max(...s);
+  // figura: lados opuestos a A,B,C = s0,s1,s2 ; base AB = s2
+  const c=s[2],bb=s[1],aa=s[0],xC=(bb*bb-aa*aa+c*c)/(2*c),yC=Math.sqrt(bb*bb-xC*xC);
+  return{t:'ex',tema:'Perímetro',q:`El perímetro del triángulo es ${P_} cm. Calcula x y la medida del lado mayor.`,
+  fig:{pts:[P(0,0),P(c,0),P(xC,yC)],labels:['A','B','C'],sideTxt:s.map((v,i)=>lin(a[i],b[i],'x',false))},
+  ins:[{l:'x',v:x},{l:'Lado mayor',v:mx,u:'cm'}],
+  proc:`P = suma de los tres lados<br>${eqLine(a,b,P_)} → <b>x = ${x}</b><br>Lados: ${s.join(', ')} cm → el mayor mide <b>${mx} cm</b>`};});}
+function rRect(){return until(()=>{
+  const x=ri(5,25),a1=ri(1,4),a2=ri(1,4),b1=ri(-10,20),B=ev(a1,b1,x),C=90-B,b2=C-a2*x;
+  if(B<20||C<20||B===C||!b2||Math.abs(b2)>30)return;
+  return{t:'ex',tema:'Triángulo rectángulo',q:'Calcula el valor de x y la medida de ∠B.',
+  fig:{ang:[90,B],labels:['A','B','C'],angTxt:['',lin(a1,b1),lin(a2,b2)]},
+  ins:[{l:'x',v:x},{l:'∠B',v:B,u:'°'}],
+  proc:`∠A = 90°, entonces ∠B + ∠C = 90°<br>${eqLine([a1,a2],[b1,b2],90)} → <b>x = ${x}</b><br>∠B = ${a1}(${x}) ${sgn(b1)} = <b>${B}°</b>`};});}
+function rExtSum(){return until(()=>{
+  const x=ri(10,40),a=[ri(1,5),ri(1,5),ri(1,5)],b1=ri(-20,20,5),b2=ri(-20,20,5),b3=360-(a[0]+a[1]+a[2])*x-b1-b2;
+  if(Math.abs(b3)>40)return;const e=[ev(a[0],b1,x),ev(a[1],b2,x),ev(a[2],b3,x)];
+  if(e.some(v=>v<70||v>160))return;const I=e.map(v=>180-v);if(I.some(v=>v<20))return;const k=ri(0,2),L='ABC'[k];
+  return{t:'ex',tema:'Suma de ángulos exteriores',q:`Se muestran los ángulos exteriores. Calcula x y la medida del ángulo interior ∠${L}.`,
+  fig:{ang:[I[0],I[1]],labels:['A','B','C'],angTxt:[null,null,null],ext:[0,1,2],extTxt:a.map((ai,i)=>lin(ai,[b1,b2,b3][i]))},
+  ins:[{l:'x',v:x},{l:'∠'+L,v:I[k],u:'°'}],
+  proc:`Los exteriores suman 360°<br>${eqLine(a,[b1,b2,b3],360)} → <b>x = ${x}</b><br>ext ${L} = ${a[k]}(${x}) ${sgn([b1,b2,b3][k])} = ${e[k]}° → ∠${L} = 180° − ${e[k]}° = <b>${I[k]}°</b>`};});}
+function rArea(){return until(()=>{
+  const k=ri(2,4),x=ri(3,8),h=ri(4,12),base=k*x;if((base*h)%2)return;const A=base*h/2;if(h/base<0.4||h/base>1.2)return;
+  const t=base*pick([0.25,0.35,0.6,0.7]);
+  return{t:'ex',tema:'Área',q:`El área del triángulo es ${A} cm² y su altura mide ${h} cm. Calcula x y la medida de la base.`,
+  fig:{pts:[P(0,0),P(base,0),P(t,h)],labels:['A','B','C'],sideTxt:[null,null,co(k,'x')],alt:String(h)},
+  ins:[{l:'x',v:x},{l:'Base',v:base,u:'cm'}],
+  proc:`A = (b × h) ÷ 2<br>(${co(k,'x')} · ${h}) ÷ 2 = ${A}<br>${solve(k*h/2,A,'x',x)}<br>Base = ${k}(${x}) = <b>${base} cm</b>`};});}
+function rIsosExt(){return until(()=>{
+  const A=ri(30,100,2),x=ri(8,25),a1=ri(1,3),b1=A-a1*x;if(Math.abs(b1)>30)return;
+  const E=90+A/2,a2=ri(2,5),b2=E-a2*x;if(!b2||Math.abs(b2)>40)return;const Bb=(180-A)/2;
+  const rhs=`${linP(a1,b1)} + (90 − ${a1%2===0?co(a1/2,'x'):a1===1?'x/2':`${a1}x/2`}${b1?` ${b1>0?'−':'+'} ${Math.abs(b1)/2}`:''})`;
+  return{t:'ex',tema:'Isósceles y ángulo exterior',q:'En el triángulo, AB = AC. Calcula x y la medida de ∠B.',
+  fig:{ang:[Bb,Bb],labels:['B','C','A'],angTxt:[null,null,lin(a1,b1)],ticks:[1,1,0],ext:[1],extTxt:[null,lin(a2,b2),null]},
+  ins:[{l:'x',v:x},{l:'∠B',v:Bb,u:'°'}],
+  proc:`Como AB = AC: ∠B = ∠C = (180° − ∠A) ÷ 2<br>El exterior en C = ∠A + ∠B = ∠A + 90° − ∠A/2 = 90° + ∠A/2<br>${lin(a2,b2,'x',false)} = 90 + ${linP(a1,b1)} ÷ 2<br>Multiplicando por 2: ${co(2*a2,'x')} ${sgn(2*b2)} = ${lin(a1,180+b1,'x',false)}<br>${solve(2*a2-a1,180+b1-2*b2,'x',x)} → ∠A = ${A}°<br>∠B = (180° − ${A}°) ÷ 2 = <b>${Bb}°</b>`};});}
+/* trampas */
+function tNoCierra(){const a=ri(2,6),b=ri(a,8),c=a+b+ri(1,3);const s=shuffle([a,b,c]);
+  return{t:'sino',trap:1,tema:'Desigualdad triangular',q:'¿Se puede formar un triángulo con estos lados?',d:s.map(v=>v+' cm').join(', ').replace(/, ([^,]*)$/,' y $1'),ok:1,
+  rv:{k:'sss',s:[a,b,c]},exp:`${a} + ${b} = ${a+b}, y ${a+b} es menor que ${c}: los dos lados cortos no alcanzan a cerrar el triángulo. Cada lado debe ser menor que la suma de los otros dos.`};}
+function tIgual(){const a=ri(3,7),b=ri(a+1,10),c=a+b;const s=shuffle([a,b,c]);
+  return{t:'sino',trap:1,tema:'Desigualdad triangular',q:'¿Se puede formar un triángulo con estos lados?',d:s.map(v=>v+' cm').join(', ').replace(/, ([^,]*)$/,' y $1'),ok:1,
+  rv:{k:'sss',s:[a,b,c]},exp:`${a} + ${b} = ${c}: ser igual no basta. Los vértices quedan alineados y el "triángulo" se aplana. Tiene que ser estrictamente menor.`};}
+function tColin(){const dx=pick([2,3]),dy=pick([1,2]),x0=ri(0,8-2*dx),y0=ri(0,6-2*dy);const p=[0,1,2].map(i=>P(x0+i*dx,y0+i*dy));
+  return{t:'sino',trap:1,tema:'Tres puntos no colineales',q:`¿Los puntos A(${p[0].x}, ${p[0].y}), B(${p[1].x}, ${p[1].y}) y C(${p[2].x}, ${p[2].y}) forman un triángulo?`,ok:1,
+  rv:{k:'pts',pts:p},exp:`De A a B se avanza ${dx} a la derecha y ${dy} hacia arriba; de B a C, otra vez ${dx} y ${dy}. Los tres puntos están en la misma recta (son colineales), así que no forman triángulo.`};}
+function tAng(){const a=ri(88,110),b=ri(Math.max(75,182-a),95);
+  return{t:'sino',trap:1,tema:'Suma de ángulos interiores',q:`¿Existe un triángulo con un ángulo de ${a}° y otro de ${b}°?`,ok:1,
+  rv:{k:'aa',a,b},exp:`${a}° + ${b}° = ${a+b}°, y los tres ángulos interiores deben sumar exactamente 180°. Los otros dos lados se abren y nunca se cruzan.`};}
+function tTercer(){const p=ri(3,7),q=ri(p+2,12);const opts=shuffle([q-p+1,q,p+q-1,p+q]);
+  return{t:'op',trap:1,tema:'Desigualdad triangular',q:`Dos lados de un triángulo miden ${p} cm y ${q} cm. ¿Cuál de estos valores NO puede tener el tercer lado?`,o:opts.map(v=>v+' cm'),ok:opts.indexOf(p+q),
+  rv:{k:'sss',s:[p,q,p+q]},exp:`El tercer lado debe cumplir ${q} − ${p} &lt; x &lt; ${q} + ${p}, es decir, ${q-p} &lt; x &lt; ${p+q}. Con ${p+q} cm los lados quedan en línea.`};}
+function genRetos(){return[tNoCierra(),rSuma(),rIsosAng(),tColin(),rExt(),rPer(),tAng(),rRect(),rIsosLados(),tTercer(),rExtSum(),tIgual(),rLadoMayor(),rArea(),rIsosExt()];}
+let RETOS=genRetos();
+
 const BETS=[[1,'Lo adivino'],[2,'Creo que sí'],[3,'¡Seguro!']];
 const MAXP=RETOS.length*3;
 let S={i:0,score:0,res:[],name:''};
@@ -800,14 +864,14 @@ function drawFig(cont,fg){
 function renderIntro(){
   root.innerHTML=`<div class="card intro">
     <h2>Retos: ¿de verdad lo sabes?</h2>
-    <p>Son <b>${RETOS.length} retos</b>: algunos con trampa y otros como los de examen, donde tienes que plantear la ecuación y resolverla.</p>
+    <p>Son <b>${RETOS.length} retos</b>: algunos con trampa y otros como los de examen, donde tienes que plantear la ecuación y resolverla. <b>Cada partida trae números distintos</b>, así que puedes practicar las veces que quieras.</p>
     <p>Antes de comprobar, <b>apuesta</b> qué tan seguro estás. Si aciertas, ganas lo que apostaste; si fallas, lo pierdes.</p>
     <div class="betinfo">${BETS.map(b=>`<div><b>${b[0]}</b>${b[1]}</div>`).join('')}</div>
     <label class="lblq" for="nm">Tu nombre (aparece en el resumen final)</label>
     <input id="nm" maxlength="40" placeholder="Nombre y apellido" value="${esc(S.name||PR.name)}">
     <button class="btn" id="go">Empezar</button>
   </div>`;
-  $('#go').onclick=()=>{S={i:0,score:0,res:[],name:$('#nm').value.trim()};renderReto();};
+  $('#go').onclick=()=>{RETOS=genRetos();S={i:0,score:0,res:[],name:$('#nm').value.trim()};renderReto();};
 }
 function head(){
   return `<div class="reto-top"><span>Reto ${S.i+1} de ${RETOS.length}</span><span class="pts">⭐ ${S.score} pts</span></div>
@@ -916,7 +980,7 @@ function drawReveal(cont,rv){
     const T=fitT([P(0,0),P(8,6)],W,H,34),f=T.f,g=el('g',{class:'grid'},svg);
     for(let x=0;x<=8;x++){const a=f(P(x,0)),b=f(P(x,6));el('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y},g);txt(g,a.x,a.y+14,String(x),'');}
     for(let y=0;y<=6;y++){const a=f(P(0,y)),b=f(P(8,y));el('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y},g);if(y)txt(g,a.x-12,a.y,String(y),'');}
-    const l0=f(P(-0.5,1/3)),l1=f(P(8,17/3));
+    const d0=sub(rv.pts[1],rv.pts[0]),l0=f(add(rv.pts[0],mul(d0,-0.6))),l1=f(add(rv.pts[0],mul(d0,2.6)));
     el('line',{x1:l0.x,y1:l0.y,x2:l1.x,y2:l1.y,class:'degline drawin',pathLength:1},svg);
     rv.pts.forEach((p,i)=>{const q=f(p);el('circle',{cx:q.x,cy:q.y,r:9,class:'pt'},svg);txt(svg,q.x-16,q.y-18,'ABC'[i],'lbl');});
     txt(svg,W/2,20,'Los tres puntos caen en la misma recta','lbl sm hl');
