@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratorio de triángulos</title>
+<style>
+
+:root{
+  --bg:#f4f5fb; --card:#fff; --ink:#1e1b4b; --muted:#64648a; --line:#e3e4f0;
+  --acc:#4f46e5; --acc2:#312e81; --ok:#059669; --ko:#e11d48; --warn:#d97706;
+  --cA:#e11d48; --cB:#2563eb; --cC:#059669;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+header{background:linear-gradient(135deg,#312e81,#4f46e5);color:#fff;padding:14px 16px 0}
+.brand{display:flex;align-items:center;gap:12px;max-width:1040px;margin:0 auto}
+.brand h1{font-size:20px;margin:0;letter-spacing:.2px}
+.brand p{margin:2px 0 0;font-size:13px;opacity:.85}
+.tabs{display:flex;gap:6px;max-width:1040px;margin:12px auto 0}
+.tabs button{flex:1;max-width:200px;border:0;border-radius:12px 12px 0 0;padding:11px 10px;font-size:15px;font-weight:700;background:rgba(255,255,255,.18);color:#fff;cursor:pointer}
+.tabs button.on{background:var(--bg);color:var(--acc2)}
+main{max-width:1040px;margin:0 auto;padding:14px 12px 40px}
+.view{display:none}.view.on{display:block}
+.card{background:var(--card);border-radius:16px;box-shadow:0 1px 3px rgba(30,27,75,.08);padding:14px;margin-bottom:12px}
+.lab{display:grid;gap:12px}
+@media(min-width:860px){.lab{grid-template-columns:1.35fr 1fr;align-items:start}}
+svg.board{width:100%;height:auto;display:block;touch-action:none;user-select:none;-webkit-user-select:none;background:#fbfbff;border-radius:12px}
+.hint{font-size:13px;color:var(--muted);margin:8px 2px 4px;text-align:center}
+.presets{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:6px}
+.presets button,.btn2{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600;color:var(--acc2);cursor:pointer}
+.presets button:active{background:#eef}
+.toggles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tg{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;padding:8px 10px;border:1px solid var(--line);border-radius:12px;cursor:pointer;user-select:none}
+.tg input{display:none}
+.tg .sw{width:34px;height:20px;border-radius:999px;background:#d6d6e7;position:relative;flex:none;transition:.2s}
+.tg .sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s}
+.tg input:checked+.sw{background:var(--acc)}
+.tg input:checked+.sw::after{left:16px}
+.cls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.chip{display:inline-block;padding:6px 12px;border-radius:999px;background:#eef0ff;color:var(--acc2);font-weight:800;font-size:15px}
+.chip.alt{background:#fff4e5;color:#9a3412}
+.rows{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:15px}
+.rows .k{color:var(--muted);font-weight:600}
+.rows .v{font-variant-numeric:tabular-nums}
+.sec{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+.sec h3{font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin:0 0 6px}
+.mono{font-variant-numeric:tabular-nums}
+.okc{color:var(--ok);font-weight:800}.koc{color:var(--ko);font-weight:800}
+.dA{color:var(--cA);font-weight:800}.dB{color:var(--cB);font-weight:800}.dC{color:var(--cC);font-weight:800}
+.alert{background:#fff1f2;border:1px solid #fecdd3;color:#9f1239;border-radius:12px;padding:10px 12px;font-size:15px}
+.note{font-size:12px;color:var(--muted);margin-top:8px}
+/* SVG */
+.grid line{stroke:#e7e8f3;stroke-width:1}
+.grid line.ax{stroke:#c9cbe0}
+.grid text{font-size:12px;fill:#a0a2bd}
+.tri{fill:rgba(79,70,229,.13);stroke:var(--acc2);stroke-width:3;stroke-linejoin:round}
+.side{stroke-width:6;stroke-linecap:round}
+.side.c0{stroke:var(--cA)}.side.c1{stroke:var(--cB)}.side.c2{stroke:var(--cC)}
+.arc{fill:rgba(79,70,229,.16);stroke:var(--acc);stroke-width:2}
+.arc.c0{fill:rgba(225,29,72,.16);stroke:var(--cA)}
+.arc.c1{fill:rgba(37,99,235,.16);stroke:var(--cB)}
+.arc.c2{fill:rgba(5,150,105,.16);stroke:var(--cC)}
+.arc.hl{fill:rgba(225,29,72,.2);stroke:var(--ko)}
+.arc.ext{fill:rgba(245,158,11,.22);stroke:var(--warn)}
+.extl{stroke:var(--warn);stroke-width:2.5;stroke-dasharray:7 6}
+.hgt{stroke:#7c3aed;stroke-width:2.5;stroke-dasharray:7 6;fill:none}
+.lbl{font-size:19px;font-weight:700;fill:#1e1b4b;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round}
+.lbl.sm{font-size:16px}
+.lbl.ext{fill:#b45309}.lbl.hl{fill:var(--ko)}.lbl.h{fill:#7c3aed}
+.lbl.c0{fill:var(--cA)}.lbl.c1{fill:var(--cB)}.lbl.c2{fill:var(--cC)}
+.vtx{fill:var(--acc2);stroke:#fff;stroke-width:3}
+.vtx.c0{fill:var(--cA)}.vtx.c1{fill:var(--cB)}.vtx.c2{fill:var(--cC)}
+.vtxt{font-size:18px;font-weight:800;fill:#fff;pointer-events:none}
+svg.board .lbl{font-size:25px}svg.board .lbl.sm{font-size:23px}
+.degline{stroke:var(--ko);stroke-width:4;stroke-linecap:round}
+.banner{font-size:22px;font-weight:800;fill:var(--ko);paint-order:stroke;stroke:#fff;stroke-width:6px}
+/* Retos */
+.reto-top{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:700;color:var(--muted)}
+.pts{background:#fef3c7;color:#92400e;border-radius:999px;padding:4px 10px}
+.bar{height:8px;background:#ececf6;border-radius:999px;margin:8px 0 14px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#6366f1,#a855f7);border-radius:999px;transition:width .4s}
+.prompt{font-size:20px;line-height:1.3;margin:0 0 10px}
+.datos{font-size:22px;font-weight:800;color:var(--acc2);background:#eef0ff;border-radius:12px;padding:10px 12px;text-align:center;margin-bottom:12px}
+.opts{display:grid;gap:8px;margin-bottom:12px}
+.opts.two{grid-template-columns:1fr 1fr}
+.opt{border:2px solid var(--line);background:#fff;border-radius:14px;padding:14px 10px;font-size:17px;font-weight:700;color:var(--ink);cursor:pointer}
+.opt.sel{border-color:var(--acc);background:#eef0ff}
+.opt.right{border-color:var(--ok);background:#ecfdf5}
+.opt.wrong{border-color:var(--ko);background:#fff1f2}
+.num{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.num input{flex:1;font-size:22px;font-weight:700;padding:12px;border:2px solid var(--line);border-radius:14px;min-width:0;color:var(--ink)}
+.num input:focus{outline:none;border-color:var(--acc)}
+.num span{font-size:20px;font-weight:700;color:var(--muted)}
+.lblq{font-size:14px;font-weight:700;color:var(--muted);margin:4px 0 6px}
+.bets{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+.bet{border:2px solid var(--line);background:#fff;border-radius:12px;padding:9px 4px;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;line-height:1.25}
+.bet b{display:block;font-size:20px}
+.bet.sel{border-color:#f59e0b;background:#fffbeb}
+.btn{width:100%;border:0;border-radius:14px;padding:15px;font-size:17px;font-weight:800;color:#fff;background:var(--acc);cursor:pointer}
+.btn:disabled{background:#c7c8de;cursor:not-allowed}
+.btn.sec2{background:#fff;color:var(--acc2);border:2px solid var(--line)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.verdict{border-radius:14px;padding:12px 14px;font-weight:800;font-size:18px;margin:12px 0 8px;display:flex;justify-content:space-between;align-items:center}
+.verdict.ok{background:#ecfdf5;color:#065f46}
+.verdict.ko{background:#fff1f2;color:#9f1239}
+.tema{display:inline-block;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--acc);margin:4px 0}
+.exp{font-size:16px;line-height:1.45;margin:6px 0 12px}
+.reveal-svg{width:100%;height:auto;display:block;background:#fbfbff;border-radius:12px;margin:6px 0}
+.mini{font-size:14px;color:var(--muted);text-align:center;margin:6px 0 10px;line-height:1.5}
+.cfb{border-radius:12px;padding:10px 12px;font-size:15px;margin:8px 0;font-weight:600}
+.cfb.ko{background:#fff1f2;color:#9f1239}
+.intro h2{margin:0 0 8px;font-size:22px}
+.intro p{font-size:16px;line-height:1.45;margin:0 0 10px}
+.intro input{width:100%;font-size:18px;padding:12px;border:2px solid var(--line);border-radius:14px;margin:4px 0 14px}
+.betinfo{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 14px;text-align:center;font-size:13px;font-weight:700}
+.betinfo div{background:#fffbeb;border-radius:12px;padding:8px 4px}
+.betinfo b{display:block;font-size:20px}
+.final .big{font-size:44px;font-weight:900;color:var(--acc2);text-align:center;margin:4px 0 0}
+.final .sub{text-align:center;color:var(--muted);font-weight:700;margin-bottom:12px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.stat{background:#f6f6fd;border-radius:12px;padding:10px;text-align:center}
+.stat b{display:block;font-size:24px}
+.stat span{font-size:13px;color:var(--muted);font-weight:700}
+.msg{border-radius:12px;padding:12px;font-size:15px;line-height:1.4;margin-bottom:12px;background:#fffbeb;color:#78350f;font-weight:600}
+.msg.good{background:#ecfdf5;color:#065f46}
+.list{list-style:none;padding:0;margin:0 0 14px}
+.list li{display:flex;justify-content:space-between;gap:8px;padding:8px 2px;border-bottom:1px solid var(--line);font-size:14px}
+.stamp{font-size:13px;color:var(--muted);text-align:center;margin-bottom:12px}
+@keyframes dr{to{stroke-dashoffset:0}}
+@keyframes fi{to{opacity:1}}
+.drawin{stroke-dasharray:1;stroke-dashoffset:1;animation:dr 1s ease forwards}
+.fadein{opacity:0;animation:fi .5s ease .9s forwards}
+.circ{fill:none;stroke-width:2.5}
+.circ.b{stroke:var(--cB)}.circ.g{stroke:var(--cC)}
+.seg{stroke-width:6;stroke-linecap:round}
+.seg.b{stroke:var(--cB)}.seg.g{stroke:var(--cC)}.seg.base{stroke:var(--acc2)}
+.gap{stroke:var(--ko);stroke-width:3}
+.pt{fill:var(--acc2);stroke:#fff;stroke-width:2}
+.ray{stroke:var(--acc2);stroke-width:3;stroke-linecap:round}
+
+.tabs button{max-width:170px}
+.back{border:0;background:none;color:var(--acc);font-weight:800;font-size:15px;padding:4px 0;cursor:pointer}
+.fgrid{display:grid;gap:10px}
+@media(min-width:700px){.fgrid{grid-template-columns:1fr 1fr}}
+.fcard{display:flex;gap:12px;align-items:center;background:#fff;border-radius:16px;padding:14px;box-shadow:0 1px 3px rgba(30,27,75,.08);cursor:pointer;border:2px solid transparent;text-align:left;width:100%;font:inherit;color:inherit}
+.fcard:active{border-color:var(--acc)}
+.fcard .n{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-weight:900;font-size:18px;background:#eef0ff;color:var(--acc2)}
+.fcard.done .n{background:#d1fae5;color:#065f46}
+.fcard.free .n{background:#fef3c7;color:#92400e}
+.fcard h3{margin:0;font-size:16px}
+.fcard p{margin:2px 0 0;font-size:13px;color:var(--muted)}
+.fcard .st{margin-left:auto;font-size:13px;font-weight:800;color:var(--muted);white-space:nowrap}
+.fcard.done .st{color:var(--ok)}
+.ftitle{font-size:21px;margin:4px 0 6px}
+.instr{font-size:15px;line-height:1.45;margin:0 0 10px}
+.instr li{margin-bottom:4px}
+.read{font-size:14px;text-align:center;color:var(--ink);line-height:1.6;margin:8px 0 4px;font-variant-numeric:tabular-nums}
+.read .lbl2{color:var(--muted);font-weight:700}
+.rowc{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;background:#fcfcff}
+.rowc .rh{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:14px;color:var(--muted);margin-bottom:6px}
+.rowc .rh button{border:0;background:none;color:var(--muted);font-size:13px;font-weight:700;cursor:pointer}
+.meas{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.meas span{background:#eef0ff;border-radius:999px;padding:4px 10px;font-size:14px;font-weight:700;color:var(--acc2);font-variant-numeric:tabular-nums}
+.fld{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:15px;font-weight:700}
+.fld label{flex:none;min-width:96px}
+.fld input,.fld select{flex:1;min-width:0;font-size:17px;font-weight:700;padding:9px 10px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+.fld .mk{width:22px;text-align:center;font-weight:900}
+.fld.good input,.fld.good select{border-color:var(--ok);background:#ecfdf5}
+.fld.bad input,.fld.bad select{border-color:var(--ko);background:#fff1f2}
+.tasks{list-style:none;padding:0;margin:0 0 10px}
+.tasks li{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:12px;margin-bottom:6px;font-size:15px;line-height:1.35;background:#f6f6fd;color:var(--muted)}
+.tasks li.cur{background:#eef0ff;color:var(--ink);font-weight:700}
+.tasks li.ok{background:#ecfdf5;color:#065f46}
+.tasks li i{font-style:normal;flex:none;width:22px;text-align:center;font-weight:900}
+.tasks li small{display:block;font-weight:600;margin-top:2px}
+.conj{border-top:2px dashed var(--line);margin-top:12px;padding-top:12px}
+.conj h3{margin:0 0 8px;font-size:17px}
+.unlock{border-radius:16px;padding:14px;background:linear-gradient(135deg,#ecfdf5,#eef0ff);border:2px solid #a7f3d0;margin-top:12px}
+.unlock .t{font-size:13px;font-weight:900;color:var(--ok);text-transform:uppercase;letter-spacing:.6px}
+.unlock h4{margin:4px 0 6px;font-size:18px}
+.unlock .e{font-size:16px;line-height:1.45}
+.formula{font-size:18px;font-weight:800;color:var(--acc2);text-align:center;margin:8px 0 2px;font-variant-numeric:tabular-nums}
+.prop{border-radius:14px;padding:12px 14px;margin-bottom:10px;border:2px solid var(--line);background:#fff}
+.prop.on{border-color:#a7f3d0}
+.prop h4{margin:0 0 4px;font-size:16px;display:flex;justify-content:space-between;gap:8px}
+.prop .e{font-size:15px;line-height:1.45}
+.prop.off{background:#f6f6fd;color:var(--muted)}
+.cfg{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+.cfg .tg{flex:1 1 140px}
+.figbox{margin:4px 0 12px}
+.ins .fld label{min-width:64px}
+.proc{background:#f6f6fd;border-radius:12px;padding:10px 12px;font-size:15px;line-height:1.55;margin:6px 0 12px}
+.proc b{color:var(--acc2)}
+.nl{stroke:#0891b2;stroke-width:2.5;stroke-linecap:round}
+.nl.d{stroke-dasharray:6 6}
+.ncirc{fill:none;stroke:#0891b2;stroke-width:2;stroke-dasharray:4 5}
+.npt{fill:#0891b2;stroke:#fff;stroke-width:3}
+.lbl.n{fill:#0e7490}
+.mid{fill:#fff;stroke:#0891b2;stroke-width:2.5}
+.modes{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0 4px}
+.modes button{border:2px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font-size:14px;font-weight:700;color:var(--ink);cursor:pointer}
+.modes button.on{border-color:#0891b2;background:#ecfeff;color:#0e7490}
+.form{border-radius:14px;padding:12px 14px;background:#f0fdff;border:2px solid #a5f3fc;margin-bottom:10px}
+.form h4{margin:0 0 2px;font-size:16px;color:#0e7490}
+.form .e{font-size:15px;line-height:1.45}
+.aviso{border-radius:14px;padding:12px 14px;margin-bottom:12px;background:#fdf6e7;border:2px solid #e8cf9c;color:#5c4210;font-size:15px;line-height:1.45}
+.aviso h3{margin:0 0 4px;font-size:16px;color:#5c4210}
+.aviso ul{margin:6px 0 0;padding-left:20px}
+.aviso button{margin-top:10px;border:0;border-radius:10px;padding:9px 14px;font-weight:800;font-size:14px;background:#7c5a1c;color:#fff;cursor:pointer}
+.danger{background:none;border:0;color:var(--ko);font-weight:700;font-size:13px;cursor:pointer;margin-top:6px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><polygon points="20,4 37,35 3,35" fill="rgba(255,255,255,.25)" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><circle cx="20" cy="4" r="3.5" fill="#fbbf24"/><circle cx="37" cy="35" r="3.5" fill="#fbbf24"/><circle cx="3" cy="35" r="3.5" fill="#fbbf24"/></svg>
+    <div><h1>Laboratorio de triángulos</h1><p>Explora, descubre y comprueba</p></div>
+  </div>
+  <nav class="tabs">
+    <button data-view="fichas">Fichas</button>
+    <button data-view="cuaderno">Cuaderno</button>
+    <button data-view="retos">Retos</button>
+  </nav>
+</header>
+<main>
+  <div class="aviso" id="nojs">
+    <h3>⚠️ El laboratorio no se abrió completo</h3>
+    Si ves este aviso, tu teléfono abrió el archivo en <b>vista previa</b> y no puede ejecutarlo (pasa seguido en iPhone y iPad, sobre todo al abrirlo desde WhatsApp).
+    <ul><li>En Android: descárgalo y ábrelo con <b>Chrome</b>.</li>
+    <li>En iPhone/iPad: si no hay forma de abrirlo, usa una computadora (en casa o en el laboratorio de la escuela) o trabaja con un compañero que tenga Android.</li>
+    <li>Avísale a tu profe si no pudiste abrirlo en ningún lado.</li></ul>
+  </div>
+  <div class="aviso" id="ios" style="display:none">
+    <h3>📱 Estás usando iPhone o iPad</h3>
+    El laboratorio sí abrió, pero en iPhone <b>tu avance podría borrarse</b> al cerrar el archivo.
+    <ul><li>Antes de cerrarlo, ve a <b>Cuaderno → Copiar reporte</b> y mándaselo a tu profe.</li>
+    <li>Si no puedes arrastrar los vértices, usa una computadora o un Android.</li></ul>
+    <button id="iosOk">Entendido</button>
+  </div>
+  <section id="v-fichas" class="view"><div id="fichasRoot"></div></section>
+  <section id="v-cuaderno" class="view"><div id="cuadRoot"></div></section>
+  <section id="v-retos" class="view"><div id="retosRoot"></div></section>
+</main>
+
+<script>
+/* ================= utilidades ================= */
+const NS='http://www.w3.org/2000/svg';
+const $=s=>document.querySelector(s);
+function el(tag,attrs={},parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function txt(parent,x,y,s,cls='lbl'){const t=el('text',{x,y,class:cls,'text-anchor':'middle','dominant-baseline':'middle'},parent);t.textContent=s;return t;}
+const dist=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y);
+const sub=(p,q)=>({x:p.x-q.x,y:p.y-q.y});
+const add=(p,q)=>({x:p.x+q.x,y:p.y+q.y});
+const mul=(p,k)=>({x:p.x*k,y:p.y*k});
+const norm=p=>{const l=Math.hypot(p.x,p.y)||1;return{x:p.x/l,y:p.y/l};};
+const cross=(u,v)=>u.x*v.y-u.y*v.x;
+const dot=(u,v)=>u.x*v.x+u.y*v.y;
+const toDeg=r=>r*180/Math.PI,toRad=d=>d*Math.PI/180;
+const r1=v=>Math.round(v*10)/10;
+function fmt(n,d=1){const f=Math.pow(10,d);let v=Math.round(n*f)/f;if(Object.is(v,-0))v=0;return v.toLocaleString('es-MX',{maximumFractionDigits:d});}
+const P=(x,y)=>({x,y});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=s=>{const v=parseFloat(String(s).replace(/−/g,'-').replace(',','.').replace(/[^\d.\-]/g,''));return isNaN(v)?null:v;};
+
+function measure(A,B,C){
+  const a=dist(B,C),b=dist(C,A),c=dist(A,B);
+  const area=Math.abs(cross(sub(B,A),sub(C,A)))/2;
+  if(area<1e-9||a<1e-9||b<1e-9||c<1e-9)return{a,b,c,area:0,per:a+b+c,deg:true};
+  const ang=(x,y,z)=>toDeg(Math.acos(Math.max(-1,Math.min(1,(y*y+z*z-x*x)/(2*y*z)))));
+  const Aa=ang(a,b,c),Bb=ang(b,c,a);
+  return{a,b,c,A:Aa,B:Bb,C:180-Aa-Bb,area,per:a+b+c,h:2*area/c,deg:false};
+}
+function classify(m){
+  const eq=(x,y)=>Math.abs(x-y)<=0.012*Math.max(x,y);
+  const n=[eq(m.a,m.b),eq(m.b,m.c),eq(m.c,m.a)].filter(Boolean).length;
+  const lados=n>=2?'Equilátero':n===1?'Isósceles':'Escaleno';
+  const mx=Math.max(m.A,m.B,m.C);
+  const angulos=Math.abs(mx-90)<0.15?'Rectángulo':mx>90?'Obtusángulo':'Acutángulo';
+  return{lados,angulos};
+}
+
+/* ================= dibujo ================= */
+function angleArc(g,V,Pp,Q,r,cls,label,lblCls,marks){
+  const u=norm(sub(Pp,V)),w=norm(sub(Q,V));
+  const ang=Math.acos(Math.max(-1,Math.min(1,dot(u,w))));
+  if(Math.abs(toDeg(ang)-90)<0.15){
+    const s=r*0.62,a=add(V,mul(u,s)),b=add(a,mul(w,s)),c=add(V,mul(w,s));
+    el('path',{d:`M${V.x} ${V.y}L${a.x} ${a.y}L${b.x} ${b.y}L${c.x} ${c.y}Z`,class:'arc '+(cls||'')},g);
+  }else{
+    const s=add(V,mul(u,r)),e=add(V,mul(w,r)),sw=cross(u,w)>0?1:0;
+    el('path',{d:`M${V.x} ${V.y}L${s.x} ${s.y}A${r} ${r} 0 0 ${sw} ${e.x} ${e.y}Z`,class:'arc '+(cls||'')},g);
+  }
+  let bis=add(u,w);if(Math.hypot(bis.x,bis.y)<1e-6)bis={x:-u.y,y:u.x};bis=norm(bis);
+  if(marks){for(let k=0;k<marks;k++){const off=(k-(marks-1)/2)*0.16;const d=norm({x:bis.x*Math.cos(off)-bis.y*Math.sin(off),y:bis.x*Math.sin(off)+bis.y*Math.cos(off)});const a=add(V,mul(d,r-7)),b=add(V,mul(d,r+7));el('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,stroke:'#312e81','stroke-width':2.5},g);}}
+  if(label!=null&&label!==''){
+    const L=String(label).length;
+    const off=r+20+(toDeg(ang)<35?20:0)+(toDeg(ang)<18?18:0)+(L>5?(L-5)*3:0);
+    const p=add(V,mul(bis,off));
+    txt(g,p.x,p.y,label,'lbl sm '+(lblCls||''));
+  }
+}
+function sideLabel(g,p,q,opp,label,cls){
+  if(label==null||label==='')return;
+  const M=mul(add(p,q),.5);let n=norm({x:-(q.y-p.y),y:q.x-p.x});
+  if(dot(n,sub(opp,M))>0)n=mul(n,-1);
+  const t=add(M,mul(n,20+(String(label).length>5?6:0)));
+  txt(g,t.x,t.y,label,'lbl sm '+(cls||''));
+}
+function sideTicks(g,p,q,n){
+  const M=mul(add(p,q),.5),d=norm(sub(q,p)),nn={x:-d.y,y:d.x};
+  for(let k=0;k<n;k++){const c=add(M,mul(d,(k-(n-1)/2)*7));const a=add(c,mul(nn,8)),b=add(c,mul(nn,-8));el('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,stroke:'#312e81','stroke-width':2.5},g);}
+}
+function drawTri(svg,Pt,o={}){
+  const g=el('g',{class:o.anim?'fadein':''},svg);
+  el('polygon',{points:Pt.map(p=>p.x+','+p.y).join(' '),class:'tri'},g);
+  if(o.pares)for(let i=0;i<3;i++){const p=Pt[(i+1)%3],q=Pt[(i+2)%3];el('line',{x1:p.x,y1:p.y,x2:q.x,y2:q.y,class:'side c'+i},g);}
+  if(o.ticks)for(let i=0;i<3;i++)if(o.ticks[i])sideTicks(g,Pt[(i+1)%3],Pt[(i+2)%3],o.ticks[i]);
+  for(let i=0;i<3;i++){
+    const V=Pt[i],U=Pt[(i+2)%3],W=Pt[(i+1)%3];
+    if(o.ext&&o.ext.includes(i)){
+      const e=norm(sub(V,U)),end=add(V,mul(e,o.extLen||78));
+      el('line',{x1:V.x,y1:V.y,x2:end.x,y2:end.y,class:'extl'},g);
+      angleArc(g,V,end,W,24,'ext',o.extTxt?o.extTxt[i]:'','ext');
+    }
+    if(o.angTxt&&o.angTxt[i]!=null){
+      const c=o.pares?'c'+i:(o.angCls?o.angCls[i]:'');
+      angleArc(g,V,U,W,o.r||30,c,o.angTxt[i],c,o.angMarks?o.angMarks[i]:0);
+    }
+  }
+  if(o.sideTxt)for(let i=0;i<3;i++)sideLabel(g,Pt[(i+1)%3],Pt[(i+2)%3],Pt[i],o.sideTxt[i],o.pares?'c'+i:(o.sideCls?o.sideCls[i]:''));
+  if(o.labels){
+    const G=mul(add(add(Pt[0],Pt[1]),Pt[2]),1/3);
+    for(let i=0;i<3;i++){const d=norm(sub(Pt[i],G));const p=add(Pt[i],mul(d,24));txt(g,p.x,p.y,o.labels[i],'lbl');}
+  }
+  return g;
+}
+function fitT(pts,W=600,H=340,pad=48){
+  let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
+  pts.forEach(p=>{x0=Math.min(x0,p.x);y0=Math.min(y0,p.y);x1=Math.max(x1,p.x);y1=Math.max(y1,p.y);});
+  const k=Math.min((W-2*pad)/((x1-x0)||1),(H-2*pad)/((y1-y0)||1));
+  const ox=(W-k*(x1-x0))/2,oy=(H-k*(y1-y0))/2;
+  return{k,f:p=>({x:ox+(p.x-x0)*k,y:H-oy-(p.y-y0)*k})};
+}
+function triFromAngles(al,be,base=6){
+  const AR=base*Math.sin(toRad(be))/Math.sin(toRad(al+be));
+  return[P(0,0),P(base,0),P(AR*Math.cos(toRad(al)),AR*Math.sin(toRad(al)))];
+}
+
+/* ================= rectas y puntos notables ================= */
+const NOT={med:{n:'Medianas',p:'Baricentro',L:'G'},alt:{n:'Alturas',p:'Ortocentro',L:'H'},bis:{n:'Bisectrices',p:'Incentro',L:'I'},mtz:{n:'Mediatrices',p:'Circuncentro',L:'O'}};
+function notables(A,B,C){
+  const a=dist(B,C),b=dist(C,A),c=dist(A,B);
+  const G=mul(add(add(A,B),C),1/3);
+  const I=mul(add(add(mul(A,a),mul(B,b)),mul(C,c)),1/(a+b+c));
+  const D=2*(A.x*(B.y-C.y)+B.x*(C.y-A.y)+C.x*(A.y-B.y));
+  const q=p=>p.x*p.x+p.y*p.y;
+  const O=P((q(A)*(B.y-C.y)+q(B)*(C.y-A.y)+q(C)*(A.y-B.y))/D,(q(A)*(C.x-B.x)+q(B)*(A.x-C.x)+q(C)*(B.x-A.x))/D);
+  const H=sub(add(add(A,B),C),mul(O,2));
+  const area=Math.abs(cross(sub(B,A),sub(C,A)))/2;
+  return{G,I,O,H,r:2*area/(a+b+c),R:a*b*c/(4*area),a,b,c};
+}
+function where(Pq,A,B,C){
+  const sg=[cross(sub(B,A),sub(Pq,A)),cross(sub(C,B),sub(Pq,B)),cross(sub(A,C),sub(Pq,C))];
+  const e=1e-7*(1+Math.abs(sg[0])+Math.abs(sg[1])+Math.abs(sg[2]));
+  const allP=sg.every(v=>v>-e),allN=sg.every(v=>v<e);
+  if(!(allP||allN))return'fuera';
+  const z=sg.filter(v=>Math.abs(v)<e).length;
+  return z>=2?'en un vértice':z===1?'sobre un lado':'dentro';
+}
+function drawNotable(s,W,mode,toPx){
+  const [A,B,C]=W,N=notables(A,B,C),V=[A,B,C],g=el('g',{},s),X=p=>toPx(p);
+  const line=(p,q,cls='nl')=>{const a=X(p),b=X(q);el('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,class:cls},g);};
+  const longLine=(p,dir)=>{const d=norm(dir);line(add(p,mul(d,-40)),add(p,mul(d,40)));};
+  let Pn;
+  for(let i=0;i<3;i++){
+    const v=V[i],p=V[(i+1)%3],q=V[(i+2)%3],M=mul(add(p,q),.5);
+    if(mode==='med'){line(v,M);const m=X(M);el('circle',{cx:m.x,cy:m.y,r:6,class:'mid'},g);}
+    if(mode==='alt'){const pq=sub(q,p),t=dot(sub(v,p),pq)/dot(pq,pq),F=add(p,mul(pq,t));longLine(v,sub(F,v));if(t<0||t>1)line(F,t<0?p:q,'nl d');}
+    if(mode==='bis'){const sl=[N.a,N.b,N.c],Dp=mul(add(mul(p,sl[(i+2)%3]),mul(q,sl[(i+1)%3])),1/(sl[(i+1)%3]+sl[(i+2)%3]));line(v,Dp);}
+    if(mode==='mtz'){const pq=sub(q,p);longLine(M,{x:-pq.y,y:pq.x});const m=X(M);el('circle',{cx:m.x,cy:m.y,r:6,class:'mid'},g);}
+  }
+  const k=dist(X(P(0,0)),X(P(1,0)));
+  if(mode==='med')Pn=N.G;
+  if(mode==='alt')Pn=N.H;
+  if(mode==='bis'){Pn=N.I;const c=X(N.I);el('circle',{cx:c.x,cy:c.y,r:N.r*k,class:'ncirc'},g);}
+  if(mode==='mtz'){Pn=N.O;const c=X(N.O);el('circle',{cx:c.x,cy:c.y,r:N.R*k,class:'ncirc'},g);}
+  const c=X(Pn);el('circle',{cx:c.x,cy:c.y,r:9,class:'npt'},g);txt(g,c.x+18,c.y-16,NOT[mode].L,'lbl n');
+  return{P:Pn,where:where(Pn,A,B,C)};
+}
+
+/* ================= tablero (solo mide) ================= */
+const VCOL=['A','B','C'];
+class Board{
+  constructor(svg,pts,onChange,opts={},readEl=null){
+    this.svg=svg;this.pts=pts.map(p=>({...p}));this.onChange=onChange||(()=>{});this.readEl=readEl;
+    this.xmax=12;this.ymax=10;this.pad=26;this.k=(600-2*this.pad)/this.xmax;this.H=this.ymax*this.k+2*this.pad;
+    svg.setAttribute('viewBox',`0 0 600 ${this.H}`);
+    this.opts=Object.assign({medidas:true,ext:null,pares:false,altura:false,area:false},opts);
+    this.drag=null;this.bind();this.draw();
+  }
+  toPx(p){return{x:this.pad+p.x*this.k,y:this.H-this.pad-p.y*this.k};}
+  toW(p){return{x:(p.x-this.pad)/this.k,y:(this.H-this.pad-p.y)/this.k};}
+  evPt(e){const pt=this.svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(this.svg.getScreenCTM().inverse());}
+  bind(){
+    const s=this.svg;
+    s.addEventListener('pointerdown',e=>{
+      const m=this.evPt(e);let best=-1,bd=70;
+      this.pts.forEach((p,i)=>{const d=dist(this.toPx(p),m);if(d<bd){bd=d;best=i;}});
+      if(best<0)return;
+      this.drag=best;s.setPointerCapture(e.pointerId);e.preventDefault();this.move(m);
+    });
+    s.addEventListener('pointermove',e=>{if(this.drag==null)return;e.preventDefault();this.move(this.evPt(e));});
+    const end=()=>{this.drag=null;};
+    s.addEventListener('pointerup',end);s.addEventListener('pointercancel',end);
+  }
+  move(m){
+    const w=this.toW(m);
+    let x=Math.round(w.x*2)/2,y=Math.round(w.y*2)/2;
+    x=Math.max(0,Math.min(this.xmax,x));y=Math.max(0,Math.min(this.ymax,y));
+    const p=this.pts[this.drag];
+    if(p.x!==x||p.y!==y){p.x=x;p.y=y;this.draw();this.onChange(this);}
+  }
+  set(pts){this.pts=pts.map(p=>({...p}));this.draw();this.onChange(this);}
+  m(){return measure(...this.pts);}
+  draw(){
+    const s=this.svg;s.innerHTML='';
+    const g=el('g',{class:'grid'},s);
+    for(let x=0;x<=this.xmax;x++){const a=this.toPx(P(x,0)),b=this.toPx(P(x,this.ymax));el('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,class:x===0?'ax':''},g);if(x%2===0)txt(g,a.x,a.y+14,String(x),'');}
+    for(let y=0;y<=this.ymax;y++){const a=this.toPx(P(0,y)),b=this.toPx(P(this.xmax,y));el('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,class:y===0?'ax':''},g);if(y%2===0&&y>0)txt(g,a.x-13,a.y,String(y),'');}
+    const Pt=this.pts.map(p=>this.toPx(p)),m=this.m(),o=this.opts;
+    if(m.deg){
+      const xs=[...Pt].sort((a,b)=>a.x-b.x||a.y-b.y);
+      el('line',{x1:xs[0].x,y1:xs[0].y,x2:xs[2].x,y2:xs[2].y,class:'degline'},s);
+      txt(s,300,40,'Los tres puntos quedaron en línea','banner');
+    }else{
+      if(o.altura)this.drawAltura(s,Pt,m);
+      this.nInfo=null;
+      const ang=[m.A,m.B,m.C],sd=[m.a,m.b,m.c],nm=['a','b','c'];
+      drawTri(s,Pt,{
+        angTxt:o.medidas?ang.map(v=>fmt(v)+'°'):[null,null,null],
+        sideTxt:o.medidas?sd.map((v,i)=>nm[i]+' = '+fmt(v)):nm,
+        ext:o.ext,extTxt:ang.map(a=>fmt(180-a)+'°'),pares:o.pares
+      });
+    }
+    if(!m.deg&&o.notable)this.nInfo=drawNotable(s,this.pts,o.notable,p=>this.toPx(p));
+    Pt.forEach((p,i)=>{el('circle',{cx:p.x,cy:p.y,r:16,class:'vtx'+(o.pares?' c'+i:'')},s);txt(s,p.x,p.y+1,VCOL[i],'vtxt');});
+    this.renderRead(m);
+  }
+  renderRead(m){
+    if(!this.readEl)return;const o=this.opts;
+    if(m.deg){this.readEl.innerHTML='<span class="koc">No hay triángulo: mueve un vértice.</span>';return;}
+    const D=(i,s)=>o.pares?`<span class="d${'ABC'[i]}">${s}</span>`:s;
+    let h=`${D(0,'a = '+fmt(m.a))} · ${D(1,'b = '+fmt(m.b))} · ${D(2,'c = '+fmt(m.c))}<br>${D(0,'∠A = '+fmt(m.A)+'°')} · ${D(1,'∠B = '+fmt(m.B)+'°')} · ${D(2,'∠C = '+fmt(m.C)+'°')}`;
+    if(o.ext&&o.ext.length){const ang=[m.A,m.B,m.C];h+='<br>'+o.ext.map(i=>`<span style="color:#b45309;font-weight:700">ext ${'ABC'[i]} = ${fmt(180-ang[i])}°</span>`).join(' · ');}
+    if(o.altura)h+=`<br><span style="color:#7c3aed;font-weight:700">altura sobre c: h = ${fmt(m.h)}</span>`;
+    if(o.area)h+=`<br><b>Área (contando cuadritos) = ${fmt(m.area)} u²</b>`;
+    if(o.notable&&this.nInfo)h+=`<br><b style="color:#0e7490">${NOT[o.notable].p} (${NOT[o.notable].L}): queda ${this.nInfo.where} del triángulo</b>`;
+    this.readEl.innerHTML=h;
+  }
+  drawAltura(s,Pt,m){
+    const [A,B,C]=this.pts;const AB=sub(B,A);const t=dot(sub(C,A),AB)/dot(AB,AB);
+    const F=add(A,mul(AB,t));const Fp=this.toPx(F),Cp=this.toPx(C);
+    if(t<0||t>1){const near=t<0?Pt[0]:Pt[1];el('line',{x1:near.x,y1:near.y,x2:Fp.x,y2:Fp.y,class:'hgt'},s);}
+    el('line',{x1:Cp.x,y1:Cp.y,x2:Fp.x,y2:Fp.y,class:'hgt'},s);
+    const u=norm(sub(Pt[0],Pt[1])),w=norm(sub(Cp,Fp));
+    const k=12;const a=add(Fp,mul(u,t>1?k:-k)),b=add(a,mul(w,k)),c=add(Fp,mul(w,k));
+    el('path',{d:`M${a.x} ${a.y}L${b.x} ${b.y}L${c.x} ${c.y}`,class:'hgt',style:'stroke-dasharray:none'},s);
+    const M=mul(add(Cp,Fp),.5);txt(s,M.x+30,M.y,'h','lbl h');
+  }
+}
+
+/* ================= progreso ================= */
+const KEY='labtri.v2';
+let PR={name:'',done:{},when:{},retos:null,sug:''};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)PR=Object.assign(PR,s);}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(PR));}catch(e){}}
+
+/* ================= FICHAS ================= */
+const sel3=['a','b','c'];
+const FICHAS=[
+ {id:'colin',titulo:'¿Cuándo hay triángulo?',sub:'Tres puntos',tipo:'tareas',start:[P(2,2),P(9,3),P(5,8)],
+  instr:'Mueve los vértices y observa qué pasa con la figura.',
+  tareas:[
+   {t:'Acomoda los tres vértices para que queden sobre una misma recta.',ok:m=>m.deg,msg:'¿Qué pasó con el triángulo?'},
+   {t:'Ahora mueve solo un vértice para que vuelva a haber triángulo.',ok:m=>!m.deg,msg:'Volvió a aparecer.'}],
+  q:'Tres puntos forman un triángulo solo cuando…',o:['están a la misma distancia entre sí','no están sobre la misma recta','uno está más arriba que los otros dos'],ok:1,
+  prop:'Tres puntos no colineales',enun:'Tres puntos que <b>no están sobre la misma recta</b> (no colineales) determinan un triángulo.'},
+ {id:'clasif',titulo:'Tipos de triángulos',sub:'Clasificación',tipo:'tareas',start:[P(2,2),P(9,3),P(5,8)],
+  instr:'Construye cada triángulo que se pide. Cuando lo logres, verás cómo se llama.',
+  tareas:[
+   {t:'Uno con <b>dos lados iguales</b>.',ok:(m,c)=>c.lados==='Isósceles',msg:'Se llama <b>isósceles</b>.'},
+   {t:'Uno con <b>los tres lados iguales</b> (o casi: en la cuadrícula no sale exacto).',ok:(m,c)=>c.lados==='Equilátero',msg:'Se llama <b>equilátero</b>.'},
+   {t:'Uno con <b>los tres lados distintos</b>.',ok:(m,c)=>c.lados==='Escaleno',msg:'Se llama <b>escaleno</b>.'},
+   {t:'Uno con <b>un ángulo de 90°</b>.',ok:(m,c)=>c.angulos==='Rectángulo',msg:'Se llama <b>rectángulo</b>.'},
+   {t:'Uno con <b>un ángulo mayor de 90°</b>.',ok:(m,c)=>c.angulos==='Obtusángulo',msg:'Se llama <b>obtusángulo</b>.'},
+   {t:'Uno con <b>sus tres ángulos menores de 90°</b>.',ok:(m,c)=>c.angulos==='Acutángulo',msg:'Se llama <b>acutángulo</b>.'}],
+  q:'Un triángulo tiene lados de 5, 5 y 8 cm, y uno de sus ángulos mide 106°. ¿Cómo se clasifica?',o:['Isósceles acutángulo','Isósceles obtusángulo','Escaleno obtusángulo'],ok:1,
+  prop:'Clasificación de triángulos',enun:'<b>Por sus lados:</b> equilátero (3 iguales), isósceles (2 iguales), escaleno (3 distintos).<br><b>Por sus ángulos:</b> acutángulo (3 agudos), rectángulo (uno de 90°), obtusángulo (uno mayor de 90°).'},
+ {id:'suma',titulo:'Los ángulos de adentro',sub:'Suma de ángulos interiores',tipo:'tabla',n:3,
+  instr:'Construye <b>3 triángulos muy distintos</b> (uno picudo, uno aplastado, uno obtusángulo…). Anota cada uno y <b>suma tú</b> sus tres ángulos.',
+  cols:[{h:'∠A',m:m=>m.A,u:'°'},{h:'∠B',m:m=>m.B,u:'°'},{h:'∠C',m:m=>m.C,u:'°'},
+        {h:'∠A + ∠B + ∠C',in:'num',u:'°',exp:R=>R[0]+R[1]+R[2],exact:m=>180}],
+  note:'Si te da 179.9° o 180.1° es por el redondeo a décimas.',
+  q:'La suma de los ángulos interiores de cualquier triángulo es…',o:['90°','180°','360°','depende del triángulo'],ok:1,
+  prop:'Suma de ángulos interiores',enun:'En todo triángulo, los tres ángulos interiores suman 180°.',f:'∠A + ∠B + ∠C = 180°'},
+ {id:'desig',titulo:'¿Siempre cierra?',sub:'Desigualdad triangular',tipo:'tabla',n:3,
+  instr:'Anota 3 triángulos. En el tercero, <b>aplástalo lo más que puedas</b> sin que los puntos queden en línea. En cada uno, encuentra el lado mayor y compáralo con la suma de los otros dos.',
+  cols:[{h:'a',m:m=>m.a},{h:'b',m:m=>m.b},{h:'c',m:m=>m.c},
+        {h:'Lado mayor',in:'sel',o:sel3,ok:R=>{const mx=Math.max(R[0],R[1],R[2]);return[0,1,2].filter(i=>R[i]===mx);}},
+        {h:'Suma de los otros dos',in:'num',exp:R=>{const s=[R[0],R[1],R[2]].sort((x,y)=>x-y);return s[0]+s[1];}},
+        {h:'Lado mayor ___ suma',in:'sel',o:['<','=','>'],ok:()=>[0]}],
+  q:'En todo triángulo, cada lado es ______ que la suma de los otros dos.',o:['mayor','igual','menor'],ok:2,
+  prop:'Desigualdad triangular',enun:'Cada lado de un triángulo es <b>menor</b> que la suma de los otros dos. Si es igual o mayor, el triángulo no cierra.',f:'a < b + c,  b < a + c,  c < a + b'},
+ {id:'mayor',titulo:'El más grande',sub:'Lado mayor y ángulo mayor',tipo:'tabla',n:3,opts:{pares:true},
+  cond:(m,c)=>c.lados==='Escaleno',condMsg:'Para esta ficha usa triángulos <b>escalenos</b> (tres lados distintos).',
+  instr:'Los colores unen cada lado con el ángulo que tiene <b>enfrente</b>. Anota 3 triángulos escalenos e identifica en cada uno el lado mayor y el ángulo mayor.',
+  cols:[{h:'Lado mayor',in:'sel',o:sel3,ok:(R,m)=>[[m.a,m.b,m.c].indexOf(Math.max(m.a,m.b,m.c))]},
+        {h:'Ángulo mayor',in:'sel',o:['∠A','∠B','∠C'],ok:(R,m)=>[[m.A,m.B,m.C].indexOf(Math.max(m.A,m.B,m.C))]},
+        {h:'Lado menor',in:'sel',o:sel3,ok:(R,m)=>[[m.a,m.b,m.c].indexOf(Math.min(m.a,m.b,m.c))]},
+        {h:'Ángulo menor',in:'sel',o:['∠A','∠B','∠C'],ok:(R,m)=>[[m.A,m.B,m.C].indexOf(Math.min(m.A,m.B,m.C))]}],
+  showMeas:true,
+  q:'¿Dónde está el lado mayor de un triángulo?',o:['Junto al ángulo mayor (es uno de sus lados)','Enfrente del ángulo mayor (opuesto)','Enfrente del ángulo menor'],ok:1,
+  prop:'Lado mayor ↔ ángulo mayor',enun:'Al <b>lado mayor</b> se opone el <b>ángulo mayor</b>, y al lado menor, el ángulo menor (y viceversa).'},
+ {id:'isos',titulo:'Iguales con iguales',sub:'Lados iguales y ángulos iguales',tipo:'tabla',n:2,opts:{pares:true},
+  cond:(m,c)=>c.lados==='Isósceles',condMsg:'Necesitas un triángulo <b>isósceles</b> (dos lados iguales). Tip: pon dos vértices a la misma altura y el tercero justo en medio.',
+  instr:'Construye y anota <b>2 triángulos isósceles distintos</b>. En cada uno, indica qué lados son iguales y qué ángulos son iguales.',
+  cols:[{h:'Lados iguales',in:'sel',o:['a y b','b y c','a y c'],ok:(R,m)=>eqPair([m.a,m.b,m.c])},
+        {h:'Ángulos iguales',in:'sel',o:['∠A y ∠B','∠B y ∠C','∠A y ∠C'],ok:(R,m)=>eqPair([m.A,m.B,m.C])}],
+  showMeas:true,
+  q:'En un triángulo isósceles, los dos ángulos iguales…',o:['están enfrente (opuestos) de los lados iguales','están entre los dos lados iguales','no tienen relación con los lados'],ok:0,
+  prop:'Lados iguales ↔ ángulos iguales',enun:'A <b>lados iguales</b> se oponen <b>ángulos iguales</b>, y a ángulos iguales se oponen lados iguales.'},
+ {id:'extsum',titulo:'Los ángulos de afuera',sub:'Suma de ángulos exteriores',tipo:'tabla',n:3,opts:{ext:[0,1,2]},
+  instr:'Las líneas punteadas prolongan los lados y forman los <b>ángulos exteriores</b> (naranjas). Anota 3 triángulos distintos y <b>suma tú</b> sus tres exteriores.',
+  cols:[{h:'ext A',m:m=>180-m.A,u:'°'},{h:'ext B',m:m=>180-m.B,u:'°'},{h:'ext C',m:m=>180-m.C,u:'°'},
+        {h:'Suma',in:'num',u:'°',exp:R=>R[0]+R[1]+R[2],exact:m=>360}],
+  note:'Si te da 359.9° o 360.1° es por el redondeo.',
+  q:'Los tres ángulos exteriores de un triángulo (uno por vértice) suman…',o:['180°','270°','360°','depende del triángulo'],ok:2,
+  prop:'Suma de ángulos exteriores',enun:'Los ángulos exteriores de un triángulo (uno en cada vértice) suman 360°.',f:'ext A + ext B + ext C = 360°'},
+ {id:'ext1',titulo:'Un ángulo de afuera',sub:'Ángulo exterior',tipo:'tabla',n:3,opts:{ext:[2]},
+  instr:'Observa el ángulo exterior en C (naranja). Anota 3 triángulos distintos y <b>suma tú</b> los dos ángulos interiores que <b>no</b> están junto a él.',
+  cols:[{h:'∠A',m:m=>m.A,u:'°'},{h:'∠B',m:m=>m.B,u:'°'},{h:'ext C',m:m=>180-m.C,u:'°'},
+        {h:'∠A + ∠B',in:'num',u:'°',exp:R=>R[0]+R[1],exact:m=>m.A+m.B}],
+  q:'El ángulo exterior en C es igual a…',o:['∠C','∠A + ∠B','180° − ∠A','∠A − ∠B'],ok:1,
+  prop:'Ángulo exterior',enun:'Un ángulo exterior es igual a la <b>suma de los dos ángulos interiores no adyacentes</b>. También es el suplemento de su interior: ext C = 180° − ∠C.',f:'ext C = ∠A + ∠B'},
+ {id:'area',titulo:'Perímetro y área',sub:'Base y altura',tipo:'tabla',n:3,opts:{altura:true,area:true},
+  instr:'La altura (morada) va de C perpendicular a la base c. El laboratorio cuenta los cuadritos del área. Anota 3 triángulos, calcula su perímetro y el producto base × altura, y compáralo con el área.',
+  cols:[{h:'a',m:m=>m.a},{h:'b',m:m=>m.b},{h:'base c',m:m=>m.c},{h:'h',m:m=>m.h},{h:'Área',m:m=>m.area,u:' u²'},
+        {h:'Perímetro',in:'num',exp:R=>R[0]+R[1]+R[2],exact:m=>m.per,tol:0.15},
+        {h:'c × h',in:'num',exp:R=>R[2]*R[3],exact:m=>m.c*m.h,rel:0.02},
+        {h:'c × h es…',in:'sel',o:['igual al área','el doble del área','la mitad del área'],ok:()=>[1]}],
+  q:'Entonces, el área de un triángulo es…',o:['base × altura','(base × altura) ÷ 2','base + altura','2 × base × altura'],ok:1,
+  prop:'Perímetro y área',enun:'El <b>perímetro</b> es la suma de los tres lados. El <b>área</b> es la mitad del rectángulo con la misma base y altura.',f:'P = a + b + c     A = (b × h) ÷ 2'},
+ {id:'notables',titulo:'Rectas y puntos notables',sub:'Baricentro, ortocentro, incentro, circuncentro',tipo:'tareas',modes:true,start:[P(2,1.5),P(10,2),P(5,8)],
+  instr:'Usa los botones de abajo del tablero para mostrar cada familia de rectas notables. Las tres rectas de cada familia se cruzan en un <b>punto notable</b>. Haz lo que se pide y fíjate dónde queda el punto.',
+  tareas:[
+   {t:'Muestra las <b>medianas</b> y mueve los vértices como quieras.',ok:(m,c,b)=>b.opts.notable==='med',msg:'Se cruzan en el <b>baricentro (G)</b>. Siempre queda dentro.'},
+   {t:'Muestra las <b>bisectrices</b>.',ok:(m,c,b)=>b.opts.notable==='bis',msg:'Se cruzan en el <b>incentro (I)</b>: el centro del círculo que toca los tres lados.'},
+   {t:'Muestra las <b>mediatrices</b> y construye un triángulo <b>rectángulo</b>.',ok:(m,c,b)=>b.opts.notable==='mtz'&&c.angulos==='Rectángulo',msg:'El <b>circuncentro (O)</b> cae justo en el punto medio de la hipotenusa.'},
+   {t:'Muestra las <b>alturas</b> y construye un triángulo <b>obtusángulo</b>.',ok:(m,c,b)=>b.opts.notable==='alt'&&c.angulos==='Obtusángulo',msg:'¡El <b>ortocentro (H)</b> se salió del triángulo!'},
+   {t:'Con cualquier familia, construye un triángulo <b>equilátero</b> (o casi).',ok:(m,c,b)=>!!b.opts.notable&&c.lados==='Equilátero',msg:'En el equilátero los cuatro puntos notables coinciden.'}],
+  q:'¿Qué puntos notables pueden quedar FUERA del triángulo?',o:['El baricentro y el incentro','El ortocentro y el circuncentro','Todos pueden quedar fuera','Ninguno, siempre quedan dentro'],ok:1,
+  prop:'Puntos notables',enun:'Medianas → <b>baricentro</b>; alturas → <b>ortocentro</b>; bisectrices → <b>incentro</b>; mediatrices → <b>circuncentro</b>. El baricentro y el incentro siempre quedan dentro; el ortocentro y el circuncentro pueden quedar fuera (en el obtusángulo).'}
+];
+function eqPair(v){const pairs=[[0,1],[1,2],[0,2]];let best=0,bd=Infinity;pairs.forEach((p,i)=>{const d=Math.abs(v[p[0]]-v[p[1]])/Math.max(v[p[0]],v[p[1]]);if(d<bd){bd=d;best=i;}});return[best];}
+
+const fr=$('#fichasRoot');
+function renderFichasList(){
+  const n=FICHAS.filter(f=>PR.done[f.id]).length;
+  fr.innerHTML=`<div class="card" style="padding:12px 14px"><b>${n} de ${FICHAS.length}</b> propiedades desbloqueadas <div class="bar" style="margin:8px 0 2px"><i style="width:${n/FICHAS.length*100}%"></i></div></div>
+  <div class="fgrid">
+   <button class="fcard free" data-f="libre"><div class="n">✦</div><div><h3>Laboratorio libre</h3><p>Construye y mide lo que quieras</p></div></button>
+   ${FICHAS.map((f,i)=>`<button class="fcard ${PR.done[f.id]?'done':''}" data-f="${i}"><div class="n">${PR.done[f.id]?'✓':i+1}</div><div><h3>${f.titulo}</h3><p>${PR.done[f.id]?f.sub:'Propiedad por descubrir'}</p></div></button>`).join('')}
+  </div>`;
+  fr.querySelectorAll('.fcard').forEach(b=>b.onclick=()=>{b.dataset.f==='libre'?renderLibre():renderFicha(+b.dataset.f);});
+}
+function renderLibre(){
+  fr.innerHTML=`<button class="back" id="bk">← Fichas</button><div class="card">
+   <h2 class="ftitle">Laboratorio libre</h2>
+   <p class="instr">Arrastra los vértices. El laboratorio solo mide: las conclusiones las sacas tú.</p>
+   <svg class="board" id="lb"></svg><div class="read" id="lr"></div>
+   <div class="cfg">
+    <label class="tg"><input type="checkbox" data-o="medidas" checked><span class="sw"></span>Medidas</label>
+    <label class="tg"><input type="checkbox" data-o="ext"><span class="sw"></span>Ángulos exteriores</label>
+    <label class="tg"><input type="checkbox" data-o="pares"><span class="sw"></span>Colores lado–ángulo</label>
+    <label class="tg"><input type="checkbox" data-o="altura"><span class="sw"></span>Altura y área</label>
+   </div><div class="modes" id="lmodes">${Object.keys(NOT).map(k=>`<button data-m="${k}">${NOT[k].n}</button>`).join('')}</div></div>`;
+  $('#bk').onclick=renderFichasList;
+  const b=new Board($('#lb'),[P(2,1.5),P(10,2),P(5,8)],null,{},$('#lr'));
+  fr.querySelectorAll('[data-o]').forEach(i=>i.onchange=()=>{const k=i.dataset.o;
+    if(k==='ext')b.opts.ext=i.checked?[0,1,2]:null;else if(k==='altura'){b.opts.altura=i.checked;b.opts.area=i.checked;}else b.opts[k]=i.checked;b.draw();});
+  fr.querySelectorAll('#lmodes button').forEach(bt=>bt.onclick=()=>{const on=b.opts.notable===bt.dataset.m;b.opts.notable=on?null:bt.dataset.m;
+    fr.querySelectorAll('#lmodes button').forEach(x=>x.classList.toggle('on',x.dataset.m===b.opts.notable));b.draw();});
+}
+function renderFicha(idx){
+  const f=FICHAS[idx];window.scrollTo({top:0});
+  fr.innerHTML=`<button class="back" id="bk">← Fichas</button><div class="card">
+   <div class="tema">Ficha ${idx+1} de ${FICHAS.length}</div>
+   <h2 class="ftitle">${f.titulo}</h2>
+   <p class="instr">${f.instr}</p>
+   <svg class="board" id="fb2"></svg><div class="read" id="fread"></div>
+   <div id="work"></div><div id="conj"></div></div>`;
+  $('#bk').onclick=renderFichasList;
+  const work=$('#work'),conj=$('#conj');
+  let board;
+  const showConj=()=>{
+    if(conj.dataset.on)return;conj.dataset.on=1;
+    conj.innerHTML=`<div class="conj"><h3>¿Qué descubriste?</h3><p class="instr">${f.q}</p>
+     <div class="opts">${f.o.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')}</div><div id="cres"></div></div>`;
+    conj.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      const i=+b.dataset.i;
+      if(i===f.ok){conj.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.i===i)x.classList.add('right');});
+        const first=!PR.done[f.id];PR.done[f.id]=true;PR.when[f.id]=Date.now();save();
+        $('#cres').innerHTML=`<div class="unlock"><div class="t">${first?'🔓 Propiedad desbloqueada':'✓ Propiedad confirmada'}</div><h4>${f.prop}</h4><div class="e">${f.enun}</div>${f.f?`<div class="formula">${f.f}</div>`:''}</div>
+         <div class="row2" style="margin-top:10px"><button class="btn sec2" id="toCuad">Ver mi cuaderno</button><button class="btn" id="nxF">${idx+1<FICHAS.length?'Siguiente ficha →':'Volver a fichas'}</button></div>`;
+        $('#toCuad').onclick=()=>go('cuaderno');
+        $('#nxF').onclick=()=>idx+1<FICHAS.length?renderFicha(idx+1):renderFichasList();
+        $('#cres').scrollIntoView({behavior:'smooth',block:'start'});
+      }else{b.classList.add('wrong');b.disabled=true;$('#cres').innerHTML='<div class="cfb ko">Eso no es lo que muestran tus datos. Vuelve a mirarlos con calma.</div>';}
+    });
+    conj.scrollIntoView({behavior:'smooth',block:'start'});
+  };
+  if(f.tipo==='tareas'){
+    let k=0;
+    const paint=(last)=>{work.innerHTML=`<ul class="tasks">${f.tareas.map((t,i)=>`<li class="${i<k?'ok':i===k?'cur':''}"><i>${i<k?'✓':i+1}</i><span>${t.t}${i<k?`<small>${t.msg}</small>`:''}</span></li>`).join('')}</ul>`;};
+    const check=b=>{if(k>=f.tareas.length)return;const m=b.m();const c=m.deg?null:classify(m);
+      const t=f.tareas[k];let ok=false;try{ok=t.ok(m,c||{},b);}catch(e){}
+      if(ok&&(m.deg||c)){k++;paint();if(k>=f.tareas.length)showConj();}};
+    paint();
+    board=new Board($('#fb2'),f.start,check,f.opts||{},$('#fread'));
+    if(f.modes){const md=document.createElement('div');md.className='modes';
+      md.innerHTML=Object.keys(NOT).map(k=>`<button data-m="${k}">${NOT[k].n}</button>`).join('');
+      $('#fread').after(md);
+      md.querySelectorAll('button').forEach(bt=>bt.onclick=()=>{const on=board.opts.notable===bt.dataset.m;board.opts.notable=on?null:bt.dataset.m;
+        md.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.m===board.opts.notable));board.draw();check(board);});}
+  }else{
+    const rows=[];
+    board=new Board($('#fb2'),[P(2,1.5),P(10,2),P(5,8)],()=>{$('#amsg')&&($('#amsg').innerHTML='');},f.opts||{},$('#fread'));
+    const paint=()=>{
+      work.innerHTML=`${rows.map((r,ri)=>`<div class="rowc" data-r="${ri}"><div class="rh"><span>Triángulo ${ri+1}</span><button data-del="${ri}">✕ quitar</button></div>
+        ${f.showMeas?'':`<div class="meas">${f.cols.filter(c=>!c.in).map((c,ci)=>`<span>${c.h} = ${fmt(r.R[ci])}${c.u||''}</span>`).join('')}</div>`}
+        ${f.showMeas?`<div class="meas"><span>a = ${fmt(r.m.a)}</span><span>b = ${fmt(r.m.b)}</span><span>c = ${fmt(r.m.c)}</span><span>∠A = ${fmt(r.m.A)}°</span><span>∠B = ${fmt(r.m.B)}°</span><span>∠C = ${fmt(r.m.C)}°</span></div>`:''}
+        ${f.cols.map((c,ci)=>c.in?`<div class="fld ${r.st[ci]||''}"><label>${c.h}</label>${c.in==='num'?`<input inputmode="decimal" data-c="${ci}" value="${esc(r.v[ci]??'')}" placeholder="?">${c.u?`<span>${c.u.trim()}</span>`:''}`:`<select data-c="${ci}"><option value="">—</option>${c.o.map((o,oi)=>`<option value="${oi}" ${String(r.v[ci])===String(oi)?'selected':''}>${o}</option>`).join('')}</select>`}<span class="mk">${r.st[ci]==='good'?'✓':r.st[ci]==='bad'?'✗':''}</span></div>`:'').join('')}
+      </div>`).join('')}
+      ${rows.length<f.n?`<div id="amsg"></div><button class="btn" id="addR">Anotar este triángulo (${rows.length+1} de ${f.n})</button>`:`<button class="btn" id="chkT">Revisar mi tabla</button><div id="tmsg"></div>`}
+      ${f.note?`<p class="note">${f.note}</p>`:''}`;
+      work.querySelectorAll('[data-c]').forEach(inp=>{const ri=+inp.closest('.rowc').dataset.r;inp.oninput=inp.onchange=()=>{rows[ri].v[+inp.dataset.c]=inp.value;rows[ri].st[+inp.dataset.c]='';const fl=inp.closest('.fld');fl.classList.remove('good','bad');fl.querySelector('.mk').textContent='';};});
+      work.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{rows.splice(+b.dataset.del,1);conj.innerHTML='';delete conj.dataset.on;paint();});
+      const add_=$('#addR');if(add_)add_.onclick=()=>{
+        const m=board.m();const msg=$('#amsg');
+        if(m.deg){msg.innerHTML='<div class="cfb ko">Así no hay triángulo. Mueve un vértice.</div>';return;}
+        const c=classify(m);
+        if(f.cond&&!f.cond(m,c)){msg.innerHTML=`<div class="cfb ko">${f.condMsg}</div>`;return;}
+        const key=[m.a,m.b,m.c].map(r1).sort((x,y)=>x-y).join('|');
+        if(rows.some(r=>r.key===key)){msg.innerHTML='<div class="cfb ko">Ese triángulo ya lo anotaste. Cambia su forma.</div>';return;}
+        const R=f.cols.filter(c=>!c.in).map(c=>r1(c.m(m)));
+        rows.push({m,R,key,v:{},st:{}});paint();
+        if(rows.length===f.n)$('#chkT').scrollIntoView({behavior:'smooth',block:'center'});
+      };
+      const ck=$('#chkT');if(ck)ck.onclick=()=>{
+        let all=true;
+        rows.forEach(r=>{f.cols.forEach((c,ci)=>{if(!c.in)return;const raw=r.v[ci];let ok=false;
+          if(c.in==='num'){const v=num(raw);if(v!=null){const e=c.exp(r.R,r.m),x=c.exact?c.exact(r.m):e,tol=c.tol||0.051;
+            ok=Math.abs(v-e)<=tol||Math.abs(v-x)<=tol||(c.rel&&(Math.abs(v-e)<=c.rel*Math.abs(e)||Math.abs(v-x)<=c.rel*Math.abs(x)));}}
+          else ok=raw!==''&&raw!=null&&c.ok(r.R,r.m).includes(+raw);
+          r.st[ci]=ok?'good':'bad';if(!ok)all=false;});});
+        paint();
+        if(all){$('#tmsg').innerHTML='<div class="cfb" style="background:#ecfdf5;color:#065f46">¡Tabla correcta! Ahora mira tus resultados…</div>';showConj();}
+        else $('#tmsg').innerHTML='<div class="cfb ko">Hay datos por corregir (marcados con ✗). Revisa tus cuentas.</div>';
+      };
+    };
+    paint();
+  }
+}
+
+/* ================= CUADERNO ================= */
+function renderCuaderno(){
+  const n=FICHAS.filter(f=>PR.done[f.id]).length;
+  const now=new Date();
+  $('#cuadRoot').innerHTML=`<div class="card">
+   <label class="lblq" for="cn">Mi nombre</label>
+   <div class="num" style="margin-bottom:8px"><input id="cn" maxlength="40" placeholder="Nombre y apellido" value="${esc(PR.name)}" style="font-size:18px"></div>
+   <div class="reto-top"><span>Mi cuaderno de propiedades</span><span class="pts">${n} / ${FICHAS.length}</span></div>
+   <div class="bar"><i style="width:${n/FICHAS.length*100}%"></i></div>
+   ${FICHAS.map((f,i)=>PR.done[f.id]?`<div class="prop on"><h4><span>${f.prop}</span><span class="okc">✓</span></h4><div class="e">${f.enun}</div>${f.f?`<div class="formula">${f.f}</div>`:''}</div>`
+     :`<div class="prop off"><h4><span>🔒 Propiedad ${i+1}</span></h4><div class="e">Complétala en la ficha <b>${i+1}: ${f.titulo}</b>.</div></div>`).join('')}
+   <div class="sec"><h3>Formulario: rectas y puntos notables</h3>
+    <div class="form"><h4>Mediana → Baricentro (G)</h4><div class="e">Une un vértice con el <b>punto medio</b> del lado opuesto. Las tres se cortan en el baricentro (centro de gravedad), que divide cada mediana en razón 2 : 1 desde el vértice. Siempre queda dentro.</div></div>
+    <div class="form"><h4>Altura → Ortocentro (H)</h4><div class="e">Sale de un vértice y es <b>perpendicular</b> al lado opuesto (o a su prolongación). Las tres se cortan en el ortocentro. En el rectángulo queda en el vértice del ángulo recto; en el obtusángulo, fuera.</div></div>
+    <div class="form"><h4>Bisectriz → Incentro (I)</h4><div class="e">Divide un ángulo en <b>dos ángulos iguales</b>. Las tres se cortan en el incentro, que está a la misma distancia de los tres lados: es el centro de la circunferencia <b>inscrita</b>. Siempre queda dentro.</div></div>
+    <div class="form"><h4>Mediatriz → Circuncentro (O)</h4><div class="e">Es <b>perpendicular a un lado en su punto medio</b>. Las tres se cortan en el circuncentro, que está a la misma distancia de los tres vértices: es el centro de la circunferencia <b>circunscrita</b>. En el rectángulo queda en el punto medio de la hipotenusa; en el obtusángulo, fuera.</div></div>
+   </div>
+   <div class="stamp">${now.toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'})}</div>
+   ${reportHTML(n)}
+   <button class="danger" id="rst">Borrar mi progreso</button><div id="rst2"></div></div>`;
+  bindReport(n);
+  $('#cn').oninput=e=>{PR.name=e.target.value;save();};
+  $('#rst').onclick=()=>{$('#rst2').innerHTML='<div class="cfb ko">¿Seguro? Se borrarán todas tus propiedades. <button class="btn" id="rsty" style="margin-top:8px;background:var(--ko)">Sí, borrar</button></div>';
+    $('#rsty').onclick=()=>{PR.done={};PR.when={};PR.retos=null;PR.sug='';save();renderCuaderno();};};
+}
+
+function reportText(n){
+  const R=PR.retos,d=new Date();
+  let t=`LABORATORIO DE TRIÁNGULOS — REPORTE\nAlumno: ${PR.name||'(sin nombre)'}\nFecha: ${d.toLocaleDateString('es-MX')} ${d.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'})}\n`;
+  t+=`Fichas: ${n}/${FICHAS.length}`+(n<FICHAS.length?` (faltan: ${FICHAS.map((f,i)=>PR.done[f.id]?null:i+1).filter(Boolean).join(', ')})`:' ✔')+'\n';
+  t+=R?`Retos: jugados ${R.veces} ${R.veces===1?'vez':'veces'}; mejor ${R.mejor.pts}/${MAXP} pts (${R.mejor.ac}/${RETOS.length} aciertos); último ${R.ultimo.pts} pts\n`+(R.fallos.length?`Temas fallados en el último intento: ${R.fallos.join('; ')}\n`:''):'Retos: aún no los juega\n';
+  if(PR.sug&&PR.sug.trim())t+=`Sugerencia: ${PR.sug.trim()}\n`;
+  return t;
+}
+function reportHTML(n){
+  const fin=n===FICHAS.length&&PR.retos;
+  return `<div class="sec"><h3>Mi reporte para el profe</h3>
+   ${fin?`<div class="form" style="background:#fffbeb;border-color:#fde68a"><h4 style="color:#92400e">¡Terminaste todo! 🎉</h4><div class="e">¿Qué le mejorarías al laboratorio? Tu opinión va en tu reporte.</div>
+     <textarea id="sug" maxlength="400" rows="3" style="width:100%;margin-top:8px;font:inherit;font-size:15px;padding:10px;border:2px solid var(--line);border-radius:12px">${esc(PR.sug||'')}</textarea></div>`
+     :`<p class="note" style="margin-top:0">Cuando completes las ${FICHAS.length} fichas y juegues los retos, aquí podrás dejar tus sugerencias.</p>`}
+   <pre id="rep" style="white-space:pre-wrap;font:inherit;font-size:14px;background:#f6f6fd;border-radius:12px;padding:10px 12px;margin:8px 0">${esc(reportText(n))}</pre>
+   <button class="btn" id="cpy">Copiar reporte</button><div id="cpym"></div>
+   <p class="note">Cópialo y pégalo donde te indique tu profe (WhatsApp, Classroom…).</p></div>`;
+}
+function bindReport(n){
+  const sg=$('#sug');if(sg)sg.oninput=()=>{PR.sug=sg.value;save();$('#rep').textContent=reportText(n);};
+  $('#cpy').onclick=async()=>{const t=reportText(n);let ok=false;
+    try{await navigator.clipboard.writeText(t);ok=true;}catch(e){}
+    if(!ok){const r=document.createRange();r.selectNodeContents($('#rep'));const sl=getSelection();sl.removeAllRanges();sl.addRange(r);}
+    $('#cpym').innerHTML=ok?'<div class="cfb" style="background:#ecfdf5;color:#065f46">¡Copiado! Ahora pégalo en el chat.</div>':'<div class="cfb ko">No se pudo copiar solo: ya quedó seleccionado, cópialo manualmente.</div>';};
+}
+
+/* ================= RETOS ================= */
+const RETOS=[
+ {t:'sino',trap:1,tema:'Desigualdad triangular',q:'¿Se puede formar un triángulo con estos lados?',d:'3 cm, 4 cm y 8 cm',ok:1,
+  rv:{k:'sss',s:[3,4,8]},exp:'3 + 4 = 7, y 7 es menor que 8: los dos lados cortos no alcanzan a cerrar el triángulo. Cada lado debe ser menor que la suma de los otros dos.'},
+ {t:'ex',tema:'Suma de ángulos interiores',q:'Calcula el valor de x y la medida de ∠C.',
+  fig:{ang:[50,60],labels:['A','B','C'],angTxt:['x + 20°','2x','3x − 20°']},
+  ins:[{l:'x',v:30},{l:'∠C',v:70,u:'°'}],
+  proc:'∠A + ∠B + ∠C = 180°<br>(x + 20) + 2x + (3x − 20) = 180<br>6x = 180 → <b>x = 30</b><br>∠C = 3(30) − 20 = <b>70°</b>'},
+ {t:'ex',tema:'Lados iguales ↔ ángulos iguales',q:'En el triángulo, AB = AC. Calcula x y la medida de ∠A.',
+  fig:{ang:[55,55],labels:['B','C','A'],angTxt:['3x − 5°','2x + 15°',null],ticks:[1,1,0]},
+  ins:[{l:'x',v:20},{l:'∠A',v:70,u:'°'}],
+  proc:'Como AB = AC, los ángulos opuestos a esos lados son iguales: ∠B = ∠C<br>3x − 5 = 2x + 15 → <b>x = 20</b><br>∠B = ∠C = 55°<br>∠A = 180° − 55° − 55° = <b>70°</b>'},
+ {t:'sino',trap:1,tema:'Tres puntos no colineales',q:'¿Los puntos A(1, 1), B(4, 3) y C(7, 5) forman un triángulo?',ok:1,
+  rv:{k:'pts',pts:[P(1,1),P(4,3),P(7,5)]},exp:'De A a B se avanza 3 a la derecha y 2 hacia arriba; de B a C, otra vez 3 y 2. Los tres puntos están en la misma recta (son colineales), así que no forman triángulo.'},
+ {t:'ex',tema:'Ángulo exterior',q:'Calcula el valor de x y la medida del ángulo exterior en C.',
+  fig:{base:9,ang:[75,55],labels:['A','B','C'],angTxt:['2x + 15°','x + 25°',null],ext:[2],extTxt:[null,null,'4x + 10°']},
+  ins:[{l:'x',v:30},{l:'ext C',v:130,u:'°'}],
+  proc:'El ángulo exterior es igual a la suma de los interiores no adyacentes:<br>4x + 10 = (2x + 15) + (x + 25)<br>4x + 10 = 3x + 40 → <b>x = 30</b><br>ext C = 4(30) + 10 = <b>130°</b>'},
+ {t:'ex',tema:'Perímetro',q:'El perímetro del triángulo es 37 cm. Calcula x y la medida del lado mayor.',
+  fig:{pts:[P(0,0),P(15,0),P(7.5,8.05)],labels:['A','B','C'],sideTxt:['x + 4','2x − 3','2x + 1']},
+  ins:[{l:'x',v:7},{l:'Lado mayor',v:15,u:'cm'}],
+  proc:'P = suma de los tres lados<br>(x + 4) + (2x − 3) + (2x + 1) = 37<br>5x + 2 = 37 → <b>x = 7</b><br>Lados: 11, 11 y 15 cm → el mayor mide <b>15 cm</b>'},
+ {t:'sino',trap:1,tema:'Suma de ángulos interiores',q:'¿Existe un triángulo con un ángulo de 95° y otro de 90°?',ok:1,
+  rv:{k:'aa',a:95,b:90},exp:'95° + 90° = 185°, y los tres ángulos interiores deben sumar exactamente 180°. Los otros dos lados se abren y nunca se cruzan.'},
+ {t:'ex',tema:'Triángulo rectángulo',q:'Calcula el valor de x y la medida de ∠B.',
+  fig:{ang:[90,40],labels:['A','B','C'],angTxt:['','2x + 6°','3x − 1°']},
+  ins:[{l:'x',v:17},{l:'∠B',v:40,u:'°'}],
+  proc:'∠A = 90°, entonces ∠B + ∠C = 90°<br>(2x + 6) + (3x − 1) = 90<br>5x + 5 = 90 → <b>x = 17</b><br>∠B = 2(17) + 6 = <b>40°</b>'},
+ {t:'ex',tema:'Ángulos iguales ↔ lados iguales',q:'En el triángulo, ∠B = ∠C. Calcula y y la medida de AB.',
+  fig:{ang:[65,65],labels:['B','C','A'],angTxt:['','',null],angMarks:[1,1,0],sideTxt:['5y − 9','2y + 3',null]},
+  ins:[{l:'y',v:4},{l:'AB',v:11}],
+  proc:'Como ∠B = ∠C, los lados opuestos son iguales: AC = AB<br>5y − 9 = 2y + 3 → 3y = 12 → <b>y = 4</b><br>AB = 2(4) + 3 = <b>11</b>'},
+ {t:'op',trap:1,tema:'Desigualdad triangular',q:'Dos lados de un triángulo miden 5 cm y 9 cm. ¿Cuál de estos valores NO puede tener el tercer lado?',o:['5 cm','9 cm','13 cm','14 cm'],ok:3,
+  rv:{k:'sss',s:[5,9,14]},exp:'El tercer lado debe cumplir 9 − 5 &lt; x &lt; 9 + 5, es decir, 4 &lt; x &lt; 14. Con 14 cm los lados quedan en línea.'},
+ {t:'ex',tema:'Suma de ángulos exteriores',q:'Se muestran los ángulos exteriores. Calcula x y la medida del ángulo interior ∠C.',
+  fig:{ang:[90,50],labels:['A','B','C'],angTxt:[null,null,null],ext:[0,1,2],extTxt:['3x','4x + 10°','5x − 10°']},
+  ins:[{l:'x',v:30},{l:'∠C',v:40,u:'°'}],
+  proc:'Los exteriores suman 360°<br>3x + (4x + 10) + (5x − 10) = 360<br>12x = 360 → <b>x = 30</b><br>ext C = 5(30) − 10 = 140° → ∠C = 180° − 140° = <b>40°</b>'},
+ {t:'sino',trap:1,tema:'Desigualdad triangular',q:'¿Se puede formar un triángulo con estos lados?',d:'4 cm, 6 cm y 10 cm',ok:1,
+  rv:{k:'sss',s:[4,6,10]},exp:'4 + 6 = 10: ser igual no basta. Los vértices quedan alineados y el "triángulo" se aplana. Tiene que ser estrictamente menor.'},
+ {t:'op',tema:'Lado mayor ↔ ángulo mayor',q:'Resuelve para x y responde: ¿cuál es el lado mayor del triángulo?',
+  fig:{ang:[40,60],labels:['A','B','C'],angTxt:['x + 10°','2x','3x − 10°'],sideTxt:['a','b','c']},
+  o:['a (lado BC)','b (lado CA)','c (lado AB)'],ok:2,
+  exp:'(x + 10) + 2x + (3x − 10) = 180 → 6x = 180 → x = 30<br>∠A = 40°, ∠B = 60°, ∠C = 80°<br>El ángulo mayor es ∠C y a él se opone el lado <b>c</b>.'},
+ {t:'ex',tema:'Área',q:'El área del triángulo es 60 cm² y su altura mide 8 cm. Calcula x y la medida de la base.',
+  fig:{pts:[P(0,0),P(15,0),P(5,8)],labels:['A','B','C'],sideTxt:[null,null,'3x'],alt:'8'},
+  ins:[{l:'x',v:5},{l:'Base',v:15,u:'cm'}],
+  proc:'A = (b × h) ÷ 2<br>(3x · 8) ÷ 2 = 60<br>12x = 60 → <b>x = 5</b><br>Base = 3(5) = <b>15 cm</b>'},
+ {t:'ex',tema:'Isósceles y ángulo exterior',q:'En el triángulo, AB = AC. Calcula x y la medida de ∠B.',
+  fig:{ang:[70,70],labels:['B','C','A'],angTxt:[null,null,'2x'],ticks:[1,1,0],ext:[1],extTxt:[null,'5x + 10°',null]},
+  ins:[{l:'x',v:20},{l:'∠B',v:70,u:'°'}],
+  proc:'Como AB = AC: ∠B = ∠C = (180° − 2x) ÷ 2 = 90° − x<br>El exterior en C = ∠A + ∠B:<br>5x + 10 = 2x + (90 − x)<br>5x + 10 = x + 90 → 4x = 80 → <b>x = 20</b><br>∠B = 90° − 20° = <b>70°</b>'}
+];
+const BETS=[[1,'Lo adivino'],[2,'Creo que sí'],[3,'¡Seguro!']];
+const MAXP=RETOS.length*3;
+let S={i:0,score:0,res:[],name:''};
+const root=$('#retosRoot');
+
+function drawFig(cont,fg){
+  const W=440,H=320;
+  const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,class:'reveal-svg'});cont.appendChild(svg);
+  const pts=fg.pts||triFromAngles(fg.ang[0],fg.ang[1],6);
+  const base=dist(pts[0],pts[1]);const extra=[];
+  (fg.ext||[]).forEach(i=>{const V=pts[i],U=pts[(i+2)%3];extra.push(add(V,mul(norm(sub(V,U)),base*0.2)));});
+  let F=null;if(fg.alt){const AB=sub(pts[1],pts[0]);const t=dot(sub(pts[2],pts[0]),AB)/dot(AB,AB);F=add(pts[0],mul(AB,t));}
+  const T=fitT([...pts,...extra],W,H,44),px=pts.map(T.f);
+  if(F){const Fp=T.f(F),C=px[2];el('line',{x1:C.x,y1:C.y,x2:Fp.x,y2:Fp.y,class:'hgt'},svg);
+    el('path',{d:`M${Fp.x+11} ${Fp.y}L${Fp.x+11} ${Fp.y-11}L${Fp.x} ${Fp.y-11}`,class:'hgt',style:'stroke-dasharray:none'},svg);
+    txt(svg,Fp.x+24,(Fp.y+C.y)/2,fg.alt,'lbl sm h');}
+  drawTri(svg,px,{angTxt:fg.angTxt,angMarks:fg.angMarks,sideTxt:fg.sideTxt,labels:fg.labels,ticks:fg.ticks,ext:fg.ext,extTxt:fg.extTxt,extLen:base*0.2*T.k});
+}
+
+function renderIntro(){
+  root.innerHTML=`<div class="card intro">
+    <h2>Retos: ¿de verdad lo sabes?</h2>
+    <p>Son <b>${RETOS.length} retos</b>: algunos con trampa y otros como los de examen, donde tienes que plantear la ecuación y resolverla.</p>
+    <p>Antes de comprobar, <b>apuesta</b> qué tan seguro estás. Si aciertas, ganas lo que apostaste; si fallas, lo pierdes.</p>
+    <div class="betinfo">${BETS.map(b=>`<div><b>${b[0]}</b>${b[1]}</div>`).join('')}</div>
+    <label class="lblq" for="nm">Tu nombre (aparece en el resumen final)</label>
+    <input id="nm" maxlength="40" placeholder="Nombre y apellido" value="${esc(S.name||PR.name)}">
+    <button class="btn" id="go">Empezar</button>
+  </div>`;
+  $('#go').onclick=()=>{S={i:0,score:0,res:[],name:$('#nm').value.trim()};renderReto();};
+}
+function head(){
+  return `<div class="reto-top"><span>Reto ${S.i+1} de ${RETOS.length}</span><span class="pts">⭐ ${S.score} pts</span></div>
+  <div class="bar"><i style="width:${S.i/RETOS.length*100}%"></i></div>`;
+}
+function renderReto(){
+  const r=RETOS[S.i];window.scrollTo({top:0,behavior:'smooth'});
+  let body='';
+  const opts=r.t==='sino'?['Sí','No']:r.o;
+  if(r.t==='ex')body=`<div class="ins">${r.ins.map((x,i)=>`<div class="fld" data-k="${i}"><label>${x.l} =</label><input inputmode="decimal" autocomplete="off" data-i="${i}" placeholder="?">${x.u?`<span>${x.u}</span>`:''}<span class="mk"></span></div>`).join('')}</div><div style="height:10px"></div>`;
+  else body=`<div class="opts ${opts.length===2?'two':''}">${opts.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')}</div>`;
+  root.innerHTML=`<div class="card">${head()}
+    <h2 class="prompt">${r.q}</h2>${r.d?`<div class="datos">${r.d}</div>`:''}
+    ${r.fig?'<div class="figbox" id="fig"></div>':''}
+    ${body}
+    <div class="lblq">¿Qué tan seguro estás?</div>
+    <div class="bets">${BETS.map(b=>`<button class="bet" data-b="${b[0]}"><b>${b[0]}</b>${b[1]}</button>`).join('')}</div>
+    <button class="btn" id="chk" disabled>Comprobar</button>
+    <div id="fb"></div></div>`;
+  if(r.fig)drawFig($('#fig'),r.fig);
+  let sel=null,bet=null;const chk=$('#chk');
+  const inputs=[...root.querySelectorAll('.ins input')];
+  const upd=()=>{const has=r.t==='ex'?inputs.every(i=>i.value.trim()!==''):sel!=null;chk.disabled=!(has&&bet);};
+  root.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{root.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');sel=+b.dataset.i;upd();});
+  root.querySelectorAll('.bet').forEach(b=>b.onclick=()=>{root.querySelectorAll('.bet').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');bet=+b.dataset.b;upd();});
+  inputs.forEach(i=>i.oninput=upd);
+  chk.onclick=()=>{
+    let ok;
+    if(r.t==='ex'){ok=true;inputs.forEach((inp,k)=>{const v=num(inp.value),good=v!=null&&Math.abs(v-r.ins[k].v)<0.01;if(!good)ok=false;
+      const fl=inp.closest('.fld');fl.classList.add(good?'good':'bad');fl.querySelector('.mk').textContent=good?'✓':'✗';inp.disabled=true;});}
+    else{ok=sel===r.ok;root.querySelectorAll('.opt').forEach(b=>{const i=+b.dataset.i;if(i===r.ok)b.classList.add('right');else if(i===sel)b.classList.add('wrong');b.disabled=true;});}
+    root.querySelectorAll('.bet').forEach(b=>b.disabled=true);chk.style.display='none';
+    const delta=ok?bet:-bet;S.score+=delta;S.res.push({tema:r.tema,ok,bet});
+    const fb=$('#fb');
+    const ans=r.t==='ex'?`<div class="proc"><b>Procedimiento</b><br>${r.proc}</div>`:'';
+    fb.innerHTML=`<div class="verdict ${ok?'ok':'ko'}"><span>${ok?'✔ ¡Correcto!':r.trap?'✘ Ups, era una trampa':'✘ Revisa tu procedimiento'}</span><span>${delta>0?'+':''}${delta} ${Math.abs(delta)===1?'pt':'pts'}</span></div>
+     <div class="tema">${r.tema}</div><div id="rv"></div>${ans}${r.exp?`<p class="exp">${r.exp}</p>`:''}
+     <button class="btn" id="nx">${S.i+1<RETOS.length?'Siguiente →':'Ver resultados'}</button>`;
+    if(r.rv)drawReveal($('#rv'),r.rv);
+    document.querySelector('.pts').textContent=`⭐ ${S.score} pts`;
+    $('#nx').onclick=()=>{S.i++;S.i<RETOS.length?renderReto():renderFinal();};
+    fb.scrollIntoView({behavior:'smooth',block:'start'});
+  };
+}
+function renderFinal(){
+  const N=RETOS.length,ac=S.res.filter(x=>x.ok).length,conf=S.res.filter(x=>x.bet===3&&!x.ok).length,seg=S.res.filter(x=>x.bet===3).length;
+  const prev=PR.retos;PR.retos={veces:(prev?prev.veces:0)+1,ultimo:{pts:S.score,ac},mejor:prev&&prev.mejor.pts>=S.score?prev.mejor:{pts:S.score,ac},fallos:[...new Set(S.res.filter(x=>!x.ok).map(x=>x.tema))]};if(S.name&&!PR.name)PR.name=S.name;save();
+  const now=new Date();
+  const fecha=now.toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'})+' · '+now.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'});
+  let msg;
+  if(conf===0&&seg>0)msg=`<div class="msg good">Bien calibrado: cada vez que dijiste "¡Seguro!", acertaste.</div>`;
+  else if(conf===0)msg=`<div class="msg">No apostaste "¡Seguro!" ni una vez. ¡Confía un poco más en lo que sabes!</div>`;
+  else msg=`<div class="msg">Ojo: en <b>${conf}</b> ${conf===1?'reto':'retos'} dijiste "¡Seguro!" y fallaste. Esos son los temas que hay que repasar.</div>`;
+  root.innerHTML=`<div class="card final">
+    <div class="reto-top"><span>${esc(S.name||'Sin nombre')}</span><span>Laboratorio de triángulos</span></div>
+    <div class="big">${S.score}</div><div class="sub">puntos de ${MAXP} posibles</div>
+    <div class="stats"><div class="stat"><b>${ac} / ${N}</b><span>aciertos</span></div><div class="stat"><b>${conf}</b><span>"¡Seguro!" y fallé</span></div></div>
+    ${msg}
+    <ul class="list">${S.res.map((x,i)=>`<li><span>${i+1}. ${x.tema}</span><span class="${x.ok?'okc':'koc'}">${x.ok?'✔':'✘'} · apostó ${x.bet}</span></li>`).join('')}</ul>
+    <div class="stamp">${fecha}</div>
+    <div class="row2"><button class="btn sec2" id="toRep">Ver mi reporte</button><button class="btn" id="again">Volver a jugar</button></div></div>`;
+  $('#again').onclick=renderIntro;$('#toRep').onclick=()=>go('cuaderno');window.scrollTo({top:0,behavior:'smooth'});
+}
+function drawReveal(cont,rv){
+  const W=440,H=rv.k==='pts'?300:270;
+  const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,class:'reveal-svg'});cont.appendChild(svg);
+  if(rv.k==='sss'){
+    const [s1,s2,s3]=[...rv.s].sort((a,b)=>a-b);
+    const A=P(0,0),B=P(s3,0),ok=s1+s2>s3+1e-9;
+    let R=null;if(ok){const x=(s1*s1-s2*s2+s3*s3)/(2*s3);R=P(x,Math.sqrt(Math.max(0,s1*s1-x*x)));}
+    const arcPts=(c,r,a0,a1)=>{const p=[];for(let t=a0;t<=a1+1e-9;t+=(a1-a0)/24)p.push(add(c,P(r*Math.cos(toRad(t)),r*Math.sin(toRad(t)))));return p;};
+    const aP=ok?arcPts(A,s1,0,130):arcPts(A,s1,0,90),aQ=ok?arcPts(B,s2,50,180):arcPts(B,s2,90,180);
+    const T=fitT([A,B,...aP,...aQ,...(R?[R]:[]),P(0,ok?0:-0.6)],W,H,44),f=T.f;
+    const path=pts=>pts.map((p,i)=>{const q=f(p);return(i?'L':'M')+q.x.toFixed(1)+' '+q.y.toFixed(1);}).join('');
+    el('path',{d:path(aP),class:'circ b drawin',pathLength:1},svg);
+    el('path',{d:path(aQ),class:'circ g drawin',pathLength:1},svg);
+    const a=f(A),b=f(B);
+    if(ok){
+      const r=f(R);const g=drawTri(svg,[a,b,r],{anim:true});
+      el('line',{x1:a.x,y1:a.y,x2:r.x,y2:r.y,class:'seg b'},g);el('line',{x1:b.x,y1:b.y,x2:r.x,y2:r.y,class:'seg g'},g);
+      sideLabel(g,a,r,b,fmt(s1),'c1');sideLabel(g,b,r,a,fmt(s2),'c2');
+      el('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,class:'seg base'},svg);sideLabel(svg,a,b,r,fmt(s3),'');
+      txt(svg,W/2,22,'Los dos arcos se cruzan: ¡sí cierra! ✓','lbl sm');
+    }else{
+      el('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,class:'seg base'},svg);txt(svg,(a.x+b.x)/2,a.y+24,fmt(s3)+' (lado mayor)','lbl sm');
+      const off=16,p1=f(P(s1,0)),q1=f(P(s3-s2,0));
+      el('line',{x1:a.x,y1:a.y-off,x2:p1.x,y2:p1.y-off,class:'seg b fadein'},svg);
+      el('line',{x1:b.x,y1:b.y-off*2,x2:q1.x,y2:q1.y-off*2,class:'seg g fadein'},svg);
+      txt(svg,(a.x+p1.x)/2,a.y-off-18,fmt(s1),'lbl sm c1');txt(svg,(b.x+q1.x)/2,b.y-off*2-18,fmt(s2),'lbl sm c2');
+      if(s1+s2<s3-1e-9){
+        el('line',{x1:p1.x,y1:p1.y-off*1.5,x2:q1.x,y2:q1.y-off*1.5,class:'gap fadein'},svg);
+        txt(svg,(p1.x+q1.x)/2,p1.y-off*1.5-62,'falta '+fmt(s3-s1-s2),'lbl hl');
+        txt(svg,W/2,22,'Los arcos nunca se tocan: no cierra ✗','lbl sm hl');
+      }else txt(svg,W/2,22,'Se tocan justo sobre la base: todo queda en línea ✗','lbl sm hl');
+    }
+  }else if(rv.k==='aa'){
+    const base=6,al=rv.a,be=rv.b,A=P(0,0),B=P(base,0);
+    const L=base*0.9,ea=add(A,P(L*Math.cos(toRad(al)),L*Math.sin(toRad(al)))),eb=add(B,P(L*Math.cos(toRad(180-be)),L*Math.sin(toRad(180-be))));
+    const T=fitT([A,B,ea,eb],W,H,54),f=T.f,a=f(A),b=f(B),pa=f(ea),pb=f(eb);
+    el('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,class:'ray'},svg);
+    el('line',{x1:a.x,y1:a.y,x2:pa.x,y2:pa.y,class:'ray drawin',pathLength:1},svg);
+    el('line',{x1:b.x,y1:b.y,x2:pb.x,y2:pb.y,class:'ray drawin',pathLength:1},svg);
+    angleArc(svg,a,b,pa,30,'',al+'°');angleArc(svg,b,pb,a,30,'',be+'°');
+    txt(svg,W/2,24,`Suman ${al+be}°: las rectas nunca se cruzan ✗`,'lbl sm hl');
+  }else if(rv.k==='pts'){
+    const T=fitT([P(0,0),P(8,6)],W,H,34),f=T.f,g=el('g',{class:'grid'},svg);
+    for(let x=0;x<=8;x++){const a=f(P(x,0)),b=f(P(x,6));el('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y},g);txt(g,a.x,a.y+14,String(x),'');}
+    for(let y=0;y<=6;y++){const a=f(P(0,y)),b=f(P(8,y));el('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y},g);if(y)txt(g,a.x-12,a.y,String(y),'');}
+    const l0=f(P(-0.5,1/3)),l1=f(P(8,17/3));
+    el('line',{x1:l0.x,y1:l0.y,x2:l1.x,y2:l1.y,class:'degline drawin',pathLength:1},svg);
+    rv.pts.forEach((p,i)=>{const q=f(p);el('circle',{cx:q.x,cy:q.y,r:9,class:'pt'},svg);txt(svg,q.x-16,q.y-18,'ABC'[i],'lbl');});
+    txt(svg,W/2,20,'Los tres puntos caen en la misma recta','lbl sm hl');
+  }
+}
+
+/* ================= navegación ================= */
+function show(v){
+  if(!['fichas','cuaderno','retos'].includes(v))v='fichas';
+  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.view===v));
+  if(v==='cuaderno')renderCuaderno();
+  if(v==='fichas'&&!fr.innerHTML)renderFichasList();
+}
+function go(v){try{location.hash=v;}catch(e){}show(v);window.scrollTo({top:0});}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{if(b.dataset.view==='fichas')renderFichasList();go(b.dataset.view);});
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+renderFichasList();renderIntro();
+(function(){const nj=$('#nojs');if(nj)nj.remove();
+  const ua=navigator.userAgent||'';const ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+  let seen=false;try{seen=sessionStorage.getItem('labtri.ios')==='1';}catch(e){}
+  if(ios&&!seen){$('#ios').style.display='block';$('#iosOk').onclick=()=>{$('#ios').style.display='none';try{sessionStorage.setItem('labtri.ios','1');}catch(e){}};}
+})();
+show(location.hash.slice(1));
+</script>
+</body>
+</html>
