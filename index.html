@@ -209,13 +209,15 @@ svg.board .lbl{font-size:25px}svg.board .lbl.sm{font-size:23px}
 .aviso h3{margin:0 0 4px;font-size:16px;color:#5c4210}
 .aviso ul{margin:6px 0 0;padding-left:20px}
 .aviso button{margin-top:10px;border:0;border-radius:10px;padding:9px 14px;font-weight:800;font-size:14px;background:#7c5a1c;color:#fff;cursor:pointer}
+.brand#home{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.brand#home:active svg{transform:scale(.92)}
 .firma{text-align:center;font-size:13px;color:var(--muted);padding:6px 12px 28px;font-family:Georgia,serif;letter-spacing:.2px}
 .danger{background:none;border:0;color:var(--ko);font-weight:700;font-size:13px;cursor:pointer;margin-top:6px}
 </style>
 </head>
 <body>
 <header>
-  <div class="brand">
+  <div class="brand" id="home" role="button" tabindex="0" title="Volver al inicio" aria-label="Volver al inicio y recargar">
     <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><polygon points="20,4 37,35 3,35" fill="rgba(255,255,255,.25)" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><circle cx="20" cy="4" r="3.5" fill="#fbbf24"/><circle cx="37" cy="35" r="3.5" fill="#fbbf24"/><circle cx="3" cy="35" r="3.5" fill="#fbbf24"/></svg>
     <div><h1>Laboratorio de triángulos</h1><p>Explora, descubre y comprueba</p></div>
   </div>
@@ -1002,6 +1004,7 @@ function go(v){try{location.hash=v;}catch(e){}show(v);window.scrollTo({top:0});}
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{if(b.dataset.view==='fichas')renderFichasList();go(b.dataset.view);});
 window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
 renderFichasList();renderIntro();
+(function(){const h=$('#home');const goHome=()=>{try{location.replace(location.pathname+location.search);}catch(e){location.reload();}};h.onclick=goHome;h.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')goHome();};})();
 (function(){const nj=$('#nojs');if(nj)nj.remove();
   const ua=navigator.userAgent||'';const ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
   let seen=false;try{seen=sessionStorage.getItem('labtri.ios')==='1';}catch(e){}
